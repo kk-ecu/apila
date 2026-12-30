@@ -156,8 +156,16 @@ async def test_async_worker_queue_202_and_audit_hash_chain() -> None:
     assert res["status"] in ("completed", "completed_with_warnings")
     assert queue_stats()["queue_depth"] >= 0
 
-    # DLQ helper works cleanly
+    # DLQ helper works cleanly (remove synthetic test entry afterwards so dev DLQ stays clean)
+    from app.core.cache import get_sync_redis
+    from app.core.job_queue import DLQ_KEY
     push_dlq({"job_id": "job-dlq-test", "run_code": run_code}, "simulated fatal error")
+    r_client = get_sync_redis()
+    if r_client is not None:
+        raw_dlq = r_client.lrange(DLQ_KEY, 0, 5)
+        for item in raw_dlq:
+            if "job-dlq-test" in item and run_code in item:
+                r_client.lrem(DLQ_KEY, 1, item)
 
     # 3. Cryptographic audit hash-chain verification passes
     verify = client.get("/api/v1/audit/verify", headers=admin)

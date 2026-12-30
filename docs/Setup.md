@@ -65,7 +65,7 @@
     ├── DAY_IN_THE_LIFE_SIMULATION.md  # Live CLI/A2A/MCP + 19 live UI screenshots
     ├── ROLLOUT_GUIDE.md          # Pilot -> Department -> Company rollout gates
     ├── contracts/                # Exported agent-schemas.json (36) & agent-cards.json (19)
-    ├── architecture/openapi.json # Live OpenAPI 3.1 contract (75 total paths / 71 /api/v1/*)
+    ├── architecture/openapi.json # Live OpenAPI 3.1 contract (80 total paths / 76 /api/v1/*)
     └── runbooks/                 # OPERATIONS.md & PILOT_ONBOARDING.md
 ```
 

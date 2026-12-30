@@ -159,7 +159,8 @@ export default function ModelsProvidersPage() {
   }, [backendState, authReady, pushToast]);
 
   useEffect(() => {
-    void loadAll();
+    const id = window.setTimeout(() => { void loadAll(); }, 0);
+    return () => window.clearTimeout(id);
   }, [loadAll]);
 
   const runSimulation = useCallback(async () => {
@@ -181,9 +182,9 @@ export default function ModelsProvidersPage() {
   }, [backendState, authReady, simAgent, simProfile, simClass, simOverride]);
 
   useEffect(() => {
-    if (backendState === "live" && authReady && providers.length > 0) {
-      void runSimulation();
-    }
+    if (backendState !== "live" || !authReady || providers.length === 0) return;
+    const id = window.setTimeout(() => { void runSimulation(); }, 0);
+    return () => window.clearTimeout(id);
   }, [backendState, authReady, providers.length, runSimulation]);
 
   const toggleProvider = async (p: ModelProvider) => {

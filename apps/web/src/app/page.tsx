@@ -90,12 +90,14 @@ export default function ExecutiveDashboardPage() {
   useEffect(() => {
     if (backendState !== "live" || !authReady) return;
     let cancelled = false;
-    setLoading(true);
-    Promise.all([
-      fetchDashboardOverview(),
-      fetchRuns(),
-      fetchConnectors().catch(() => [] as ApiConnector[]),
-    ])
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      setLoading(true);
+      Promise.all([
+        fetchDashboardOverview(),
+        fetchRuns(),
+        fetchConnectors().catch(() => [] as ApiConnector[]),
+      ])
       .then(([ov, runs, conns]) => {
         if (!cancelled) {
           setLiveOverview(ov);
@@ -113,8 +115,10 @@ export default function ExecutiveDashboardPage() {
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
+    }, 0);
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
   }, [backendState, authReady]);
 

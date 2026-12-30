@@ -174,21 +174,22 @@ export default function VersionComparisonPage() {
   }, [authReady, selectedProductCode]);
 
   useEffect(() => {
-    void load();
+    const id = window.setTimeout(() => {
+      void load();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [load]);
 
+  const canCompare =
+    sourceMode === "live" &&
+    Boolean(leftId) &&
+    Boolean(rightId) &&
+    leftId !== rightId &&
+    versions.some((v) => v.id === leftId) &&
+    versions.some((v) => v.id === rightId);
+
   useEffect(() => {
-    if (
-      sourceMode !== "live" ||
-      !leftId ||
-      !rightId ||
-      leftId === rightId ||
-      !versions.some((v) => v.id === leftId) ||
-      !versions.some((v) => v.id === rightId)
-    ) {
-      setDiffLines([]);
-      return;
-    }
+    if (!canCompare) return;
     let cancelled = false;
     void compareVersions(leftId, rightId)
       .then((res) => {
@@ -200,7 +201,9 @@ export default function VersionComparisonPage() {
     return () => {
       cancelled = true;
     };
-  }, [sourceMode, leftId, rightId, versions]);
+  }, [canCompare, leftId, rightId]);
+
+  const visibleDiffLines = canCompare ? diffLines : [];
 
   const left = versions.find((v) => v.id === leftId) ?? versions[0];
   const right = versions.find((v) => v.id === rightId) ?? versions[Math.min(1, versions.length - 1)];
@@ -354,9 +357,9 @@ export default function VersionComparisonPage() {
           <h2 className="text-sm font-semibold text-[#f1f5f9]">
             Unified Content Diff ({left.externalId} {left.versionLabel} → {right.externalId} {right.versionLabel})
           </h2>
-          <Pill tone="slate">{diffLines.length} lines</Pill>
+          <Pill tone="slate">{visibleDiffLines.length} lines</Pill>
         </div>
-        {diffLines.length === 0 ? (
+        {visibleDiffLines.length === 0 ? (
           <p className="text-xs text-[#64748b]">
             {sourceMode === "live"
               ? "No textual difference returned (versions may have identical content or one artifact failed extraction)."
@@ -364,7 +367,7 @@ export default function VersionComparisonPage() {
           </p>
         ) : (
           <pre className="max-h-72 overflow-auto rounded-lg border border-[#1e2942] bg-[#070b14] p-3 font-mono text-[11px] leading-relaxed">
-            {diffLines.map((line, i) => (
+            {visibleDiffLines.map((line, i) => (
               <div
                 key={i}
                 className={

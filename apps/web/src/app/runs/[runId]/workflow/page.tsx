@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Activity, RefreshCw, ShieldCheck } from "lucide-react";
+import { RefreshCw, ShieldCheck } from "lucide-react";
 import { Button, Card, PageHeader, Pill, SubTabs } from "@/components/ui/primitives";
 import {
   LiveWorkflowStageInput,
@@ -74,10 +74,13 @@ export default function WorkflowVisualisationPage() {
     } finally {
       setLoading(false);
     }
-  }, [authReady, runId, latestRunCode]);
+  }, [authReady, runId]);
 
   useEffect(() => {
-    void load();
+    const id = window.setTimeout(() => {
+      void load();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [load]);
 
   const activeRunCode = runMeta?.run_code || runId;

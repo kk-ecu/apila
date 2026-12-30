@@ -131,7 +131,7 @@ function WorkspaceInner() {
   } = useIntel();
 
   const [apiProducts, setApiProducts] = useState<ApiProduct[]>([]);
-  const [showTestFixtures, setShowTestFixtures] = useState(false);
+  const [showTestFixtures] = useState(false);
   const [workflows, setWorkflows] = useState<ApiWorkflow[]>([]);
   const [recentRuns, setRecentRuns] = useState<ApiRun[]>([]);
   const [catalog, setCatalog] = useState<ModelCatalogItem[]>([]);
@@ -190,7 +190,10 @@ function WorkspaceInner() {
   }, [backendState, authReady, productCode, setLatestRunCode, setProductCode]);
 
   useEffect(() => {
-    void loadWorkspaceData();
+    const id = window.setTimeout(() => {
+      void loadWorkspaceData();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadWorkspaceData]);
 
   useEffect(() => {

@@ -130,8 +130,11 @@ export default function ProductSourcesAndErasPage() {
   }, [authReady, productCode, pushToast]);
 
   useEffect(() => {
-    setSelectedProductCode(productCode);
-    void loadAll();
+    const id = window.setTimeout(() => {
+      setSelectedProductCode(productCode);
+      void loadAll();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadAll, productCode, setSelectedProductCode]);
 
   const activeConnector = connectors.find((c) => c.id === selectedConnectorId);

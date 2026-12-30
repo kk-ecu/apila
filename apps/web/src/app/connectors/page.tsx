@@ -109,7 +109,8 @@ export default function ConnectorManagementPage() {
   }, [authReady]);
 
   useEffect(() => {
-    void load();
+    const id = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(id);
   }, [load]);
 
   const handleTest = async (c: ConnectorCardItem) => {

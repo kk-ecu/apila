@@ -110,21 +110,24 @@ export function IntelProvider({ children }: { children: React.ReactNode }) {
 
   // Hydrate persisted UX preferences after mount once AppShell has atomically hydrated.
   useEffect(() => {
-    try {
-      const savedProd = window.localStorage.getItem("apila.product");
-      if (savedProd) setSelectedProductCodeState(savedProd);
-      const savedMode = window.localStorage.getItem("apila.navMode");
-      if (savedMode === "admin" || savedMode === "simple") {
-        setNavModeState(savedMode);
+    const id = window.setTimeout(() => {
+      try {
+        const savedProd = window.localStorage.getItem("apila.product");
+        if (savedProd) setSelectedProductCodeState(savedProd);
+        const savedMode = window.localStorage.getItem("apila.navMode");
+        if (savedMode === "admin" || savedMode === "simple") {
+          setNavModeState(savedMode);
+        }
+        const savedTheme = window.localStorage.getItem("apila.theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          setThemeState(savedTheme);
+          applyThemeToDom(savedTheme);
+        }
+      } catch {
+        // ignore storage errors
       }
-      const savedTheme = window.localStorage.getItem("apila.theme");
-      if (savedTheme === "light" || savedTheme === "dark") {
-        setThemeState(savedTheme);
-        applyThemeToDom(savedTheme);
-      }
-    } catch {
-      // ignore storage errors
-    }
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   const setSelectedProductCode = useCallback((code: string) => {
@@ -237,41 +240,38 @@ export function IntelProvider({ children }: { children: React.ReactNode }) {
   }, [refreshBackend]);
 
   useEffect(() => {
-    void refreshBackend();
+    const id = window.setTimeout(() => {
+      void refreshBackend();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [refreshBackend]);
 
   const activeProduct =
     apiProducts.find((p) => p.code === selectedProductCode) ?? null;
 
-  // Keep latestRunCode & activeRunStatus strictly aligned with the selected product
-  useEffect(() => {
-    if (!authReady) return;
-    const prodRuns = liveRuns.filter((r) => r.product_code === selectedProductCode);
-    if (prodRuns.length > 0) {
-      setLatestRunCode(prodRuns[0].run_code);
-      const s = prodRuns[0].status;
-      if (
-        [
-          "pending",
-          "running",
-          "paused",
-          "completed",
-          "completed_with_warnings",
-          "failed",
-          "cancelled",
-          "awaiting_approval",
-        ].includes(s)
-      ) {
-        setActiveRunStatus(s as RunStatus);
-      }
-    } else if (activeProduct?.latest_run_code) {
-      setLatestRunCode(activeProduct.latest_run_code);
-      setActiveRunStatus("pending");
-    } else {
-      setLatestRunCode(null);
-      setActiveRunStatus("pending");
-    }
-  }, [authReady, liveRuns, selectedProductCode, activeProduct]);
+  const derivedRun = authReady
+    ? liveRuns.find((r) => r.product_code === selectedProductCode) ?? null
+    : null;
+  const derivedLatestRunCode = derivedRun
+    ? derivedRun.run_code
+    : activeProduct?.latest_run_code ?? null;
+  const validStatuses = new Set<string>([
+    "pending",
+    "running",
+    "paused",
+    "completed",
+    "completed_with_warnings",
+    "failed",
+    "cancelled",
+    "awaiting_approval",
+  ]);
+  const derivedActiveRunStatus: RunStatus =
+    derivedRun && validStatuses.has(derivedRun.status)
+      ? (derivedRun.status as RunStatus)
+      : "pending";
+  const resolvedLatestRunCode = latestRunCode ?? derivedLatestRunCode;
+  const resolvedActiveRunStatus: RunStatus =
+    activeRunStatus !== "pending" ? activeRunStatus : derivedActiveRunStatus;
 
   // Keep latestDossierId strictly aligned with the selected product (never leak another product's dossier)
   useEffect(() => {
@@ -309,9 +309,9 @@ export function IntelProvider({ children }: { children: React.ReactNode }) {
         setCommandOpen,
         onboardingOpen,
         setOnboardingOpen,
-        activeRunStatus,
+        activeRunStatus: resolvedActiveRunStatus,
         setActiveRunStatus,
-        latestRunCode,
+        latestRunCode: resolvedLatestRunCode,
         setLatestRunCode,
         latestDossierId,
         setLatestDossierId,

@@ -236,7 +236,7 @@ def test_mock_sync_end_to_end_idempotency_and_acl_enforcement() -> None:
 
     # Verify ACL enforcement: VIEWER without `treasury-sec-only` CANNOT see or open SP-SEC-HSM-09
     viewer = _token(roles=["VIEWER"], acl_groups=["dept-payments-read"], email="viewer-acl@example-corp.local")
-    docs_res = client.get("/api/v1/documents", headers=viewer)
+    docs_res = client.get("/api/v1/documents", params={"product_code": "PAY-CORE"}, headers=viewer)
     assert docs_res.status_code == 200
     doc_ids = {d["external_id"] for d in docs_res.json()["items"]}
     assert "PAYARCH-4120" in doc_ids

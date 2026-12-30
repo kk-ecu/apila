@@ -1,7 +1,7 @@
 # APILA — Full End-to-End "Day in the Life" Simulation (CLI + UI + A2A + MCP)
 
 **Platform:** APILA (*Autonomous Product Intelligence & Living Architecture*)  
-**Environment:** Screenshots recaptured live against FastAPI (`http://localhost:8000`, `75` OpenAPI paths / `71` `/api/v1/*`), PostgreSQL 16 + `pgvector` (`38` tables, Alembic `0008_legacy_multi_source_github`), Redis 7, and Next.js 16 Command Centre (`http://localhost:3000`, `19` live page routes proxied via same-origin `/apila-api/*` with zero CORS errors)  
+**Environment:** Screenshots recaptured live against FastAPI (`http://localhost:8000`, `80` OpenAPI paths / `76` `/api/v1/*`), PostgreSQL 16 + `pgvector` (`38` tables, Alembic `0008_legacy_multi_source_github`), Redis 7, and Next.js 16 Command Centre (`http://localhost:3000`, `19` live page routes proxied via same-origin `/apila-api/*` with zero CORS errors)  
 **Transparency:** `SOURCE_MODE=mock` · `LLM_PROVIDER=deterministic` · `AUTH_MODE=dev_jwt` · `STORAGE_BACKEND=local`. All `20` embedded `1280×800` screenshots below (`19` core routes + bonus `20-overview-light-mode.png`) were freshly recaptured from the current **post-UX-simplification** build featuring Dual **Dark + Light** themes, calm **8-item `Workspace` / `Admin` nav**, unified `SubTabs`, live `/me` Account Menu (`PN`), GitHub in Quick Setup & `/workspace`, concise status badges (`Live Data` / `Sample`), mobile `390×844` drawer parity, and **`112/112` passing pytest checks across `22` suites** *(CLI JSON snippets reflect representative sample outputs captured on the same `PAY-CORE` mock seed; live counts in screenshots reflect the current accumulated DB)*.
 
 ---
@@ -22,7 +22,7 @@
 ```mermaid
 flowchart LR
   H["Human User\n(Next.js 16 UI · 19 live routes)"] --> P["Same-Origin Proxy\n/apila-api/*"]
-  P --> API["APILA FastAPI Core\n(75 OpenAPI Paths)"]
+  P --> API["APILA FastAPI Core\n(80 OpenAPI Paths)"]
   CLI["Engineer / CI\n(curl · scripts · make)"] --> API
   EXT["External AI Agents\n(Cursor · Claude · Copilot · A2A)"] --> A2A["A2A Layer\n/.well-known/agent.json\n/agents/{id}/invoke"]
   EXT --> MCP["MCP JSON-RPC 2.0\n/api/v1/mcp · stdio"]

@@ -73,9 +73,9 @@ export default function SystemSettingsPage() {
   };
 
   useEffect(() => {
-    if (backendState === "live" && authReady) {
-      void loadAll();
-    }
+    if (backendState !== "live" || !authReady) return;
+    const id = window.setTimeout(() => { void loadAll(); }, 0);
+    return () => window.clearTimeout(id);
   }, [backendState, authReady]);
 
   const total = Object.values(weights).reduce((a, b) => a + b, 0);

@@ -52,6 +52,7 @@ export default function DocumentStudioPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [regenLoading, setRegenLoading] = useState(false);
 
+  const requestedDossierId = params?.dossierId;
   const load = useCallback(async () => {
     if (!authReady) {
       if (ALLOW_DEMO_FALLBACK) {
@@ -64,7 +65,7 @@ export default function DocumentStudioPage() {
     setLoading(true);
     setErrorMsg(null);
     try {
-      const requested = params?.dossierId;
+      const requested = requestedDossierId;
       const isUuid =
         requested &&
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
@@ -138,10 +139,13 @@ export default function DocumentStudioPage() {
     } finally {
       setLoading(false);
     }
-  }, [authReady, params?.dossierId, selectedProductCode]);
+  }, [authReady, requestedDossierId, selectedProductCode]);
 
   useEffect(() => {
-    void load();
+    const id = window.setTimeout(() => {
+      void load();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [load]);
 
   const active = sections.find((s) => s.number === selectedNum) ?? sections[0];

@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Activity,
   AlertTriangle,
-  BookOpen,
   Bot,
   ChevronLeft,
   ChevronRight,

@@ -118,7 +118,7 @@ C4Container
 
     System_Boundary(apila_sys, "APILA Platform Boundary") {
         Container(web, "Web Command Centre", "Next.js 16, React 19, TypeScript, Tailwind v4", "19 page routes (incl. /products/[productCode]/sources) dark-mode SaaS dashboard, ⌘K palette, /models registry, MCP Playground, React Flow DAG, Recharts, Mermaid SVG Studio, Contextual Intel Drawer")
-        Container(api, "Application API & Orchestrator", "Python 3.12, FastAPI 0.169, SQLAlchemy 2.1, Pydantic v2", "Modular monolith exposing 75 OpenAPI paths (71 /api/v1/*) incl. REST/SSE/MCP/A2A/metrics, pure app/agent_sdk (19 decoupled agents), ToolBroker, YAML workflows, Plumbline gates, Studio exports, publisher, and drift monitor")
+        Container(api, "Application API & Orchestrator", "Python 3.12, FastAPI 0.169, SQLAlchemy 2.1, Pydantic v2", "Modular monolith exposing 80 OpenAPI paths (76 /api/v1/*) incl. REST/SSE/MCP/A2A/metrics, pure app/agent_sdk (19 decoupled agents), ToolBroker, YAML workflows, Plumbline gates, Studio exports, publisher, and drift monitor")
         ContainerDb(pg, "PostgreSQL 16 + pgvector", "pgvector/pgvector:pg16 (38 tables)", "System of record: identity, platform_configs, connectors, immutable document versions, HNSW 1536-d embeddings, GIN tsvector FTS, lineage/entity graph, checkpoints, findings, conflicts, gaps, dossiers, hash-chained audit logs")
         ContainerDb(redis, "Redis 7", "redis:7-alpine", "Transient pub/sub fan-out for SSE live run telemetry, readiness checks, and distributed rate/lock path")
         ContainerDb(obj, "Artifact Storage", "Local FS (.apila_storage) / Optional SeaweedFS S3", "Stores raw source snapshots, extracted texts, and exported HTML, Markdown, DOCX, PDF, and diagram bundle binaries")

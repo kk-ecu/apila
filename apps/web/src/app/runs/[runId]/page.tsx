@@ -74,7 +74,6 @@ export default function LiveAgentRunPage() {
   const [liveExecs, setLiveExecs] = useState<ApiRunAgentExecution[]>([]);
   const [checkpoints, setCheckpoints] = useState<ApiRunCheckpoint[]>([]);
   const [busy, setBusy] = useState(false);
-  const [sseConnected, setSseConnected] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
 
@@ -100,29 +99,29 @@ export default function LiveAgentRunPage() {
   }, [backendState, authReady, runId, setActiveRunStatus]);
 
   useEffect(() => {
-    void loadRun();
+    const id = window.setTimeout(() => {
+      void loadRun();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadRun]);
+
+  const liveRunStatus = liveRun?.status;
+  const activeRunCode = liveRun?.run_code;
+  const sseConnected =
+    backendState === "live" &&
+    authReady &&
+    Boolean(activeRunCode && liveRunStatus && ["pending", "running"].includes(liveRunStatus));
 
   // Live auth-safe auto-refresh while run is active (zero 401 console errors)
   useEffect(() => {
-    if (
-      backendState !== "live" ||
-      !authReady ||
-      !liveRun ||
-      !["pending", "running"].includes(liveRun.status)
-    ) {
-      setSseConnected(false);
-      return;
-    }
-    setSseConnected(true);
+    if (!sseConnected) return;
     const id = window.setInterval(() => {
       void loadRun();
     }, 2500);
     return () => {
       window.clearInterval(id);
-      setSseConnected(false);
     };
-  }, [backendState, authReady, liveRun?.run_code, liveRun?.status, loadRun]);
+  }, [sseConnected, loadRun]);
 
   const handleAction = async (action: "pause" | "resume" | "cancel" | "execute") => {
     if (!liveRun) {
