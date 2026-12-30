@@ -204,3 +204,61 @@ def test_worker_signal_missing_run_and_loop() -> None:
     processed = asyncio.run(worker.run_worker_loop(max_jobs=0))
     assert processed == 0
     _ = enqueue_run_job
+
+
+def test_http_pool_otel_and_job_queue_memory_fallback(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+    from app.core import http_pool, job_queue, otel, secrets
+    from app.core.config import get_settings
+
+    # http_pool: create + reuse + close shared AsyncClient
+    async def _exercise_http() -> None:
+        c1 = await http_pool.get_http_client()
+        c2 = await http_pool.get_http_client()
+        assert c1 is c2
+        await http_pool.close_http_client()
+        await http_pool.close_http_client()
+
+    asyncio.run(_exercise_http())
+
+    # otel: disabled init + endpoint without package + is_otel_active + noop trace_span
+    settings = get_settings()
+    monkeypatch.setattr(settings, "otel_exporter_otlp_endpoint", "")
+    assert otel.init_otel("apila-test") is False
+    assert otel.is_otel_active() is False
+    with otel.trace_span("test-op", {"k": "v"}) as sp:
+        assert sp is None
+    monkeypatch.setattr(settings, "otel_exporter_otlp_endpoint", "http://127.0.0.1:4318")
+    assert otel.init_otel("apila-test") is False
+
+    # secrets: file:// + env:// + missing/invalid schemes
+    sec_file = tmp_path / "tok.txt"
+    sec_file.write_text("file-secret-value\n", encoding="utf-8")
+    assert secrets.resolve_secret(f"file://{sec_file}") == "file-secret-value"
+    monkeypatch.setenv("APILA_COV_TEST_SECRET", "env-secret-value")
+    assert secrets.resolve_secret("env://APILA_COV_TEST_SECRET") == "env-secret-value"
+    with pytest.raises(Exception):
+        secrets.resolve_secret("plain-raw-not-allowed")
+    with pytest.raises(Exception):
+        secrets.resolve_secret("env://APILA_COV_MISSING_VAR")
+
+    # job_queue: exercise in-memory fallback when Redis is unavailable
+    monkeypatch.setattr(job_queue, "get_sync_redis", lambda: None)
+    job = job_queue.enqueue_run_job(
+        run_code="run-mem-test",
+        user_payload={"email": "mem@example-corp.local", "roles": ["RESEARCHER"]},
+    )
+    assert job["queue_backend"] == "memory"
+    stats = job_queue.queue_stats()
+    assert stats["backend"] == "memory"
+    assert stats["queue_depth"] >= 1
+
+    popped = job_queue.pop_run_job(timeout_seconds=0)
+    assert popped is not None and popped["run_code"] == "run-mem-test"
+    assert job_queue.pop_run_job(timeout_seconds=0) is None
+
+    before_dlq = len(job_queue._mem_dlq)
+    job_queue.push_dlq(popped, "memory dlq test")
+    assert len(job_queue._mem_dlq) == before_dlq + 1
+    job_queue._mem_dlq.clear()
+    job_queue._mem_queue.clear()
+

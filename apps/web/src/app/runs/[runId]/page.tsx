@@ -165,7 +165,7 @@ export default function LiveAgentRunPage() {
       typeof cp.state_snapshot?.escalation_reason === "string"
   )?.state_snapshot;
 
-  const activeCode = liveRun?.run_code ?? runId;
+  const activeCode = liveRun?.run_code || runId || "latest";
   const studioHref = latestDossierId ? `/studio/${latestDossierId}` : "/studio/latest";
 
   return (
@@ -244,7 +244,7 @@ export default function LiveAgentRunPage() {
                   <Square className="h-3.5 w-3.5" /> Cancel
                 </Button>
               )}
-            <Link href={`/runs/${runId}/workflow`}>
+            <Link href={runId ? `/runs/${runId}/workflow` : "/runs/latest/workflow"}>
               <Button size="sm" variant="outline">
                 <Network className="h-3.5 w-3.5" /> Workflow DAG
               </Button>
