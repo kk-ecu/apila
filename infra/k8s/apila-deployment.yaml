@@ -1,0 +1,136 @@
+# Reference Kubernetes manifests for multi-replica APILA API & autoscaled Workers
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apila-api
+  labels:
+    app: apila-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: apila-api
+  template:
+    metadata:
+      labels:
+        app: apila-api
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "8000"
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: api
+          image: ghcr.io/your-org/apila-api:1.0.0
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: apila-runtime-secrets
+          env:
+            - name: DB_POOL_SIZE
+              value: "15"
+            - name: DB_MAX_OVERFLOW
+              value: "25"
+            - name: ENABLE_PARALLEL_STAGES
+              value: "true"
+            - name: AUDIT_HASH_CHAIN_ENABLED
+              value: "true"
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: apila-api-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: apila-api
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: apila-api-pdb
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: apila-api
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apila-worker
+  labels:
+    app: apila-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: apila-worker
+  template:
+    metadata:
+      labels:
+        app: apila-worker
+    spec:
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: worker
+          image: ghcr.io/your-org/apila-api:1.0.0
+          command: ["python", "-m", "app.worker"]
+          envFrom:
+            - secretRef:
+                name: apila-runtime-secrets
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "2Gi"
+---
+# Optional KEDA scaler: requires KEDA operator installed in cluster
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: apila-worker-scaler
+spec:
+  scaleTargetRef:
+    name: apila-worker
+  minReplicaCount: 1
+  maxReplicaCount: 20
+  triggers:
+    - type: redis
+      metadata:
+        addressFromEnv: REDIS_HOST_PORT
+        listName: apila:jobs:runs
+        listLength: "3"

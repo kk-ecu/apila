@@ -1,0 +1,289 @@
+# APILA Declarative Multi-Provider LLM Registry & Routing Policy
+# Validated on API startup by apps/api/app/modules/models/registry.py
+#
+# SECURITY RULE: NEVER place raw API keys or tokens in this file.
+# Always reference secrets via env://VAR_NAME, vault://..., arn:..., or secret://...
+
+routing:
+  default_provider: deterministic
+  default_model: deterministic-meter
+  enforce_classification_policy: true
+  fallback_chain: []
+
+  profile_routes:
+    extraction_fast:
+      provider_id: deterministic
+      model: deterministic-meter
+      temperature: 0.0
+      max_tokens: 1024
+      fallback_chain: []
+    reasoning_standard:
+      provider_id: deterministic
+      model: deterministic-meter
+      temperature: 0.0
+      max_tokens: 2048
+      fallback_chain: []
+    reasoning_high:
+      provider_id: deterministic
+      model: deterministic-meter
+      temperature: 0.0
+      max_tokens: 4096
+      fallback_chain: []
+
+  # Optional per-agent overrides (e.g. pin reviewer_agent to a different provider/model than researcher_agent)
+  agent_overrides: {}
+
+providers:
+  - id: deterministic
+    name: Deterministic Local Metering (Dev Default)
+    provider_type: deterministic
+    base_url: ""
+    auth_type: none
+    secret_ref: ""
+    timeout_seconds: 10
+    enabled: true
+    allowed_classifications: [public, internal, confidential, restricted]
+    default_model: deterministic-meter
+    notes: "Zero external calls; deterministic token & cost metering for offline dev, tests, and CI."
+    models:
+      - id: deterministic-meter
+        display_name: Deterministic Meter (Simulated)
+        context_window: 128000
+        input_cost_per_1k: 0.0005
+        output_cost_per_1k: 0.0015
+        supports_json_mode: true
+        supports_tools: true
+        tags: [local, simulated, zero-egress]
+
+  - id: ollama-local
+    name: Local Ollama (Self-Hosted / Air-Gapped)
+    provider_type: ollama
+    base_url: http://localhost:11434/v1
+    auth_type: none
+    secret_ref: ""
+    timeout_seconds: 120
+    enabled: true
+    allowed_classifications: [public, internal, confidential, restricted]
+    default_model: qwen2.5-coder:14b
+    notes: "Keyless local inference; set base_url to OLLAMA_BASE_URL if running on a remote GPU host."
+    models:
+      - id: qwen2.5-coder:14b
+        display_name: Qwen 2.5 Coder 14B (Ollama)
+        context_window: 32768
+        input_cost_per_1k: 0.0
+        output_cost_per_1k: 0.0
+        supports_json_mode: true
+        supports_tools: true
+        tags: [local, zero-egress, fast]
+      - id: llama3.3:70b
+        display_name: Llama 3.3 70B (Ollama)
+        context_window: 131072
+        input_cost_per_1k: 0.0
+        output_cost_per_1k: 0.0
+        supports_json_mode: true
+        supports_tools: true
+        tags: [local, zero-egress, reasoning]
+      - id: deepseek-r1:14b
+        display_name: DeepSeek R1 14B (Ollama)
+        context_window: 65536
+        input_cost_per_1k: 0.0
+        output_cost_per_1k: 0.0
+        supports_json_mode: true
+        supports_tools: false
+        tags: [local, zero-egress, reasoning]
+
+  - id: openrouter
+    name: OpenRouter (Multi-Model Gateway)
+    provider_type: openrouter
+    base_url: https://openrouter.ai/api/v1
+    auth_type: bearer
+    secret_ref: env://OPENROUTER_API_KEY
+    extra_headers:
+      HTTP-Referer: https://apila.internal
+      X-Title: APILA
+    timeout_seconds: 90
+    enabled: true
+    allowed_classifications: [public, internal]
+    default_model: openai/gpt-4.1-mini
+    notes: "Blocked for confidential/restricted data by default policy. Requires OPENROUTER_API_KEY."
+    models:
+      - id: openai/gpt-4.1-mini
+        display_name: GPT-4.1 Mini (OpenRouter)
+        context_window: 1000000
+        input_cost_per_1k: 0.0004
+        output_cost_per_1k: 0.0016
+        supports_json_mode: true
+        supports_tools: true
+        tags: [cloud, fast, low-cost]
+      - id: openai/gpt-4.1
+        display_name: GPT-4.1 (OpenRouter)
+        context_window: 1000000
+        input_cost_per_1k: 0.0020
+        output_cost_per_1k: 0.0080
+        supports_json_mode: true
+        supports_tools: true
+        tags: [cloud, reasoning]
+      - id: anthropic/claude-sonnet-4
+        display_name: Claude Sonnet 4 (OpenRouter)
+        context_window: 200000
+        input_cost_per_1k: 0.0030
+        output_cost_per_1k: 0.0150
+        supports_json_mode: true
+        supports_tools: true
+        tags: [cloud, reasoning, architecture]
+      - id: google/gemini-2.5-pro
+        display_name: Gemini 2.5 Pro (OpenRouter)
+        context_window: 1000000
+        input_cost_per_1k: 0.00125
+        output_cost_per_1k: 0.0100
+        supports_json_mode: true
+        supports_tools: true
+        tags: [cloud, long-context, reasoning]
+
+  - id: azure-ai-foundry
+    name: Azure AI Foundry (Enterprise Model Catalog)
+    provider_type: azure_foundry
+    base_url: https://YOUR-PROJECT.services.ai.azure.com/models
+    auth_type: api_key
+    api_key_header: api-key
+    secret_ref: env://AZURE_FOUNDRY_API_KEY
+    timeout_seconds: 90
+    enabled: false
+    allowed_classifications: [public, internal, confidential, restricted]
+    default_model: gpt-4.1-mini
+    notes: "Set base_url to your Foundry project inference URL and auth_type to api_key or entra_id."
+    models:
+      - id: gpt-4.1-mini
+        display_name: GPT-4.1 Mini (Azure AI Foundry)
+        context_window: 1000000
+        input_cost_per_1k: 0.0004
+        output_cost_per_1k: 0.0016
+        supports_json_mode: true
+        supports_tools: true
+        tags: [enterprise, azure, fast]
+      - id: gpt-4.1
+        display_name: GPT-4.1 (Azure AI Foundry)
+        context_window: 1000000
+        input_cost_per_1k: 0.0020
+        output_cost_per_1k: 0.0080
+        supports_json_mode: true
+        supports_tools: true
+        tags: [enterprise, azure, reasoning]
+      - id: DeepSeek-R1
+        display_name: DeepSeek-R1 (Azure AI Foundry)
+        context_window: 128000
+        input_cost_per_1k: 0.00135
+        output_cost_per_1k: 0.0054
+        supports_json_mode: false
+        supports_tools: false
+        tags: [enterprise, azure, reasoning]
+
+  - id: azure-openai
+    name: Azure OpenAI Service (Deployments)
+    provider_type: azure_openai
+    base_url: https://YOUR-RESOURCE.openai.azure.com
+    auth_type: api_key
+    api_key_header: api-key
+    api_version: "2024-10-21"
+    secret_ref: env://AZURE_OPENAI_API_KEY
+    timeout_seconds: 90
+    enabled: false
+    allowed_classifications: [public, internal, confidential, restricted]
+    default_model: gpt-4o-mini
+    notes: "Routes to /openai/deployments/{model}/chat/completions?api-version={api_version}."
+    models:
+      - id: gpt-4o-mini
+        display_name: GPT-4o Mini Deployment (Azure OpenAI)
+        context_window: 128000
+        input_cost_per_1k: 0.00015
+        output_cost_per_1k: 0.0006
+        supports_json_mode: true
+        supports_tools: true
+        tags: [enterprise, azure, fast]
+
+  - id: github-copilot-sdk
+    name: GitHub / Microsoft Copilot SDK
+    provider_type: copilot_sdk
+    base_url: ""
+    auth_type: env_token
+    secret_ref: env://COPILOT_GITHUB_TOKEN
+    timeout_seconds: 120
+    enabled: false
+    allowed_classifications: [public, internal, confidential]
+    default_model: auto
+    notes: "Uses microsoft-copilot-sdk (pip install microsoft-copilot-sdk). Deprecated github-copilot-sdk is also avoided."
+    models:
+      - id: auto
+        display_name: Auto (Copilot Subscription Router)
+        context_window: 200000
+        input_cost_per_1k: 0.0
+        output_cost_per_1k: 0.0
+        supports_json_mode: true
+        supports_tools: true
+        tags: [copilot, subscription]
+      - id: claude-sonnet-4.5
+        display_name: Claude Sonnet 4.5 (Copilot SDK)
+        context_window: 200000
+        input_cost_per_1k: 0.0
+        output_cost_per_1k: 0.0
+        supports_json_mode: true
+        supports_tools: true
+        tags: [copilot, reasoning]
+      - id: gpt-5.4
+        display_name: GPT-5.4 (Copilot SDK)
+        context_window: 200000
+        input_cost_per_1k: 0.0
+        output_cost_per_1k: 0.0
+        supports_json_mode: true
+        supports_tools: true
+        tags: [copilot, reasoning]
+
+  - id: litellm-gateway
+    name: Enterprise LiteLLM Proxy
+    provider_type: litellm
+    base_url: http://localhost:4000/v1
+    auth_type: bearer
+    secret_ref: env://LITELLM_API_KEY
+    timeout_seconds: 90
+    enabled: false
+    allowed_classifications: [public, internal, confidential, restricted]
+    default_model: corp-default
+    notes: "Single unified OpenAI-compatible gateway fronting Bedrock, Vertex, Azure, OpenAI, Anthropic, and Ollama."
+    models:
+      - id: corp-default
+        display_name: Corporate Default Route (LiteLLM)
+        context_window: 128000
+        input_cost_per_1k: 0.0010
+        output_cost_per_1k: 0.0030
+        supports_json_mode: true
+        supports_tools: true
+        tags: [enterprise, proxy, multi-provider]
+
+  - id: openai-direct
+    name: OpenAI Direct API
+    provider_type: openai_compatible
+    base_url: https://api.openai.com/v1
+    auth_type: bearer
+    secret_ref: env://OPENAI_API_KEY
+    timeout_seconds: 90
+    enabled: false
+    allowed_classifications: [public, internal]
+    default_model: gpt-4o-mini
+    notes: "Direct OpenAI API endpoint; blocked for confidential/restricted data unless policy is updated."
+    models:
+      - id: gpt-4o-mini
+        display_name: GPT-4o Mini (OpenAI)
+        context_window: 128000
+        input_cost_per_1k: 0.00015
+        output_cost_per_1k: 0.0006
+        supports_json_mode: true
+        supports_tools: true
+        tags: [cloud, fast]
+      - id: gpt-4.1
+        display_name: GPT-4.1 (OpenAI)
+        context_window: 1000000
+        input_cost_per_1k: 0.0020
+        output_cost_per_1k: 0.0080
+        supports_json_mode: true
+        supports_tools: true
+        tags: [cloud, reasoning]

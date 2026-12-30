@@ -1,0 +1,116 @@
+workflow_id: full_dossier
+version: "1.0.0"
+name: Full 19-Role Product Dossier Pipeline
+description: >-
+  Complete autonomous product intelligence workflow: repository discovery, extraction,
+  version lineage, parallel specialist research, conflict/gap analysis, independent review,
+  dossier/diagram planning, fact-checking, quality rating, and controlled audit manifest.
+default_cache_enabled: false
+
+stages:
+  - name: discover_sources
+    progress_pct: 12
+    depends_on: []
+    steps:
+      - agent_id: discovery_agent
+        version: "1.0.0"
+        cacheable: true
+
+  - name: ingest_and_extract
+    progress_pct: 24
+    depends_on: [discover_sources]
+    steps:
+      - agent_id: scraper_agent
+        version: "1.0.0"
+        cacheable: true
+
+  - name: version_intelligence
+    progress_pct: 36
+    depends_on: [ingest_and_extract]
+    steps:
+      - agent_id: version_intelligence_agent
+        version: "1.0.0"
+        cacheable: true
+
+  - name: plan_research
+    progress_pct: 48
+    depends_on: [version_intelligence]
+    steps:
+      - agent_id: finder_agent
+        version: "1.0.0"
+        cacheable: true
+      - agent_id: researcher_agent
+        version: "1.0.0"
+        cacheable: true
+
+  - name: parallel_research
+    progress_pct: 62
+    depends_on: [plan_research]
+    steps:
+      - agent_id: requirements_agent
+        version: "1.0.0"
+        cacheable: true
+      - agent_id: architecture_agent
+        version: "1.0.0"
+        cacheable: true
+      - agent_id: jira_intelligence_agent
+        version: "1.0.0"
+        cacheable: true
+
+  - name: detect_and_analyze
+    progress_pct: 74
+    depends_on: [parallel_research]
+    steps:
+      - agent_id: conflict_detector_agent
+        version: "1.0.0"
+        cacheable: true
+      - agent_id: gap_finder_agent
+        version: "1.0.0"
+        cacheable: true
+      - agent_id: bridge_gap_agent
+        version: "1.0.0"
+        cacheable: false
+
+  - name: independent_review
+    progress_pct: 82
+    depends_on: [detect_and_analyze]
+    steps:
+      - agent_id: reviewer_agent
+        version: "1.0.0"
+        cacheable: false
+
+  - name: draft_and_diagrams
+    progress_pct: 90
+    depends_on: [independent_review]
+    steps:
+      - agent_id: diagram_agent
+        version: "1.0.0"
+        cacheable: true
+      - agent_id: technical_writer_agent
+        version: "1.0.0"
+        cacheable: true
+      - agent_id: editorial_agent
+        version: "1.0.0"
+        cacheable: true
+
+  - name: fact_check_and_score
+    progress_pct: 96
+    depends_on: [draft_and_diagrams]
+    steps:
+      - agent_id: fact_checker_agent
+        version: "1.0.0"
+        cacheable: false
+      - agent_id: rater_agent
+        version: "1.0.0"
+        cacheable: false
+
+  - name: audit_manifest
+    progress_pct: 100
+    depends_on: [fact_check_and_score]
+    steps:
+      - agent_id: publisher_agent
+        version: "1.0.0"
+        cacheable: false
+      - agent_id: auditor_agent
+        version: "1.0.0"
+        cacheable: false

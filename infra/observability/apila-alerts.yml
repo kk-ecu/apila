@@ -1,0 +1,50 @@
+groups:
+  - name: apila_slo_alerts
+    rules:
+      - alert: ApilaHighHttpLatencyP95
+        expr: histogram_quantile(0.95, sum(rate(apila_http_request_duration_seconds_bucket[5m])) by (le)) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "APILA API p95 latency exceeded 500ms for 5 minutes"
+
+      - alert: ApilaHighErrorRate
+        expr: sum(rate(apila_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(apila_http_requests_total[5m])), 1) > 0.02
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "APILA 5xx error rate exceeded 2%"
+
+      - alert: ApilaWorkerQueueBacklog
+        expr: apila_worker_queue_depth > 25
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "APILA Redis worker queue depth exceeded 25 jobs"
+
+      - alert: ApilaDeadLetterQueueNonEmpty
+        expr: apila_worker_dlq_depth > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "APILA DLQ contains failed background research jobs"
+
+      - alert: ApilaDbPoolSaturation
+        expr: apila_db_pool_checked_out / clamp_min(apila_db_pool_size, 1) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "APILA SQLAlchemy connection pool utilization > 85%"
+
+      - alert: ApilaRepeatedPolicyBlocks
+        expr: increase(apila_policy_blocks_total[15m]) > 20
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated HTTP 403 / data-classification policy blocks detected"

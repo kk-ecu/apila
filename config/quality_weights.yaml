@@ -1,0 +1,64 @@
+# APILA Configurable Quality Profile Weights & Thresholds
+# Weights MUST total exactly 100.
+
+profiles:
+  default:
+    description: "Balanced enterprise architecture dossier quality profile"
+    dimensions:
+      evidence_traceability:
+        label: "Evidence Traceability"
+        weight: 20
+        threshold: 90
+      technical_correctness:
+        label: "Technical Correctness"
+        weight: 20
+        threshold: 85
+      requirements_coverage:
+        label: "Requirements Coverage"
+        weight: 15
+        threshold: 80
+      version_consistency:
+        label: "Version Consistency"
+        weight: 15
+        threshold: 85
+      architecture_completeness:
+        label: "Architecture Completeness"
+        weight: 10
+        threshold: 80
+      gap_resolution_quality:
+        label: "Gap Resolution Quality"
+        weight: 10
+        threshold: 75
+      editorial_quality:
+        label: "Editorial Quality"
+        weight: 5
+        threshold: 80
+      diagram_correctness:
+        label: "Diagram Correctness"
+        weight: 5
+        threshold: 85
+    mandatory_gates:
+      - key: no_unsupported_critical_claims
+        label: "No unsupported critical claims"
+        is_critical: true
+      - key: explicit_inference_labels
+        label: "Material statements backed or labelled [Inference]"
+        is_critical: true
+      - key: critical_conflicts_disclosed
+        label: "No hidden critical version conflicts"
+        is_critical: true
+      - key: critical_gaps_disclosed
+        label: "Every known critical gap disclosed"
+        is_critical: true
+      - key: diagrams_traceable
+        label: "Every diagram traceable to verified sources"
+        is_critical: false
+      - key: citations_accessible
+        label: "Citations resolve for intended audience"
+        is_critical: true
+      - key: no_invented_entities
+        label: "No invented components, APIs, or dependencies"
+        is_critical: true
+      - key: no_restricted_leakage
+        label: "No accidental restricted source exposure"
+        is_critical: true

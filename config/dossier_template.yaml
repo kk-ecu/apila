@@ -1,0 +1,26 @@
+# APILA 22-Section Enterprise Product Dossier Template
+
+template_version: "1.0"
+sections:
+  - { number: 1, title: "Executive Summary", required: true }
+  - { number: 2, title: "Product Overview & Business Context", required: true }
+  - { number: 3, title: "Product Capabilities & Feature Catalogue", required: true }
+  - { number: 4, title: "Functional Requirements", required: true }
+  - { number: 5, title: "Non-Functional Requirements", required: true }
+  - { number: 6, title: "Logical Architecture", required: true }
+  - { number: 7, title: "Physical & Deployment Architecture", required: true }
+  - { number: 8, title: "Component Specifications", required: true }
+  - { number: 9, title: "Integration Architecture", required: true }
+  - { number: 10, title: "API & Interface Catalogue", required: true }
+  - { number: 11, title: "Data Architecture & Data Flows", required: true }
+  - { number: 12, title: "Security & Access Model", required: true }
+  - { number: 13, title: "Operational Architecture", required: true }
+  - { number: 14, title: "Dependencies & Constraints", required: true }
+  - { number: 15, title: "Architecture Decision Records", required: true }
+  - { number: 16, title: "Historical Evolution & Version Lineage", required: true }
+  - { number: 17, title: "Known Limitations & Technical Debt", required: true }
+  - { number: 18, title: "Gap Analysis & Resolution Proposals", required: true }
+  - { number: 19, title: "Risk Assessment", required: true }
+  - { number: 20, title: "Requirements Traceability Matrix", required: true }
+  - { number: 21, title: "Evidence & References", required: true }
+  - { number: 22, title: "Appendices & Glossary", required: true }

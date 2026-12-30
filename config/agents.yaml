@@ -1,0 +1,269 @@
+# APILA Declarative Agent Registry (19 Hybrid Roles)
+# Validated on API startup via Pydantic (apps/api/app/modules/agents/registry.py)
+
+agents:
+  - id: discovery_agent
+    role_number: 1
+    name: Discovery Agent
+    execution_kind: deterministic
+    version: "1.0"
+    model_profile: null
+    timeout_seconds: 120
+    max_retries: 3
+    allowed_tools: ["connectors.list_sources"]
+    permission_scope: ["read:sources", "write:documents"]
+    input_schema_ref: "DiscoveryInput"
+    output_schema_ref: "SourceInventory"
+    description: "Discovers candidate pages, issues, files, and historical revisions across approved repositories."
+
+  - id: finder_agent
+    role_number: 2
+    name: Finder Agent
+    execution_kind: hybrid
+    version: "1.0"
+    model_profile: extraction_fast
+    timeout_seconds: 90
+    max_retries: 2
+    allowed_tools: ["trace.hybrid_search"]
+    permission_scope: ["read:evidence"]
+    input_schema_ref: "FinderInput"
+    output_schema_ref: "EvidenceCandidates"
+    description: "Executes ACL-aware hybrid search to locate candidate passages, decisions, and entities."
+
+  - id: scraper_agent
+    role_number: 3
+    name: Scraper Agent
+    execution_kind: deterministic
+    version: "1.0"
+    model_profile: null
+    timeout_seconds: 180
+    max_retries: 3
+    allowed_tools: ["connectors.fetch_item", "storage.put"]
+    permission_scope: ["read:sources", "write:versions", "write:chunks"]
+    input_schema_ref: "ScraperInput"
+    output_schema_ref: "ExtractedVersion"
+    description: "Normalises pages, PDFs, DOCX, and attachments into hashed immutable version records."
+
+  - id: version_intelligence_agent
+    role_number: 4
+    name: Version Intelligence Agent
+    execution_kind: hybrid
+    version: "1.0"
+    model_profile: reasoning_standard
+    timeout_seconds: 180
+    max_retries: 2
+    allowed_tools: ["trace.get_lineage", "trace.diff_versions"]
+    permission_scope: ["read:versions", "write:lineage"]
+    input_schema_ref: "VersionIntelInput"
+    output_schema_ref: "LineageReport"
+    description: "Builds revision/duplicate/supersession lineage and assesses authority without discarding history."
+
+  - id: researcher_agent
+    role_number: 5
+    name: Researcher Agent
+    execution_kind: llm
+    version: "1.0"
+    model_profile: reasoning_high
+    timeout_seconds: 180
+    max_retries: 2
+    allowed_tools: ["trace.hybrid_search", "trace.get_lineage"]
+    permission_scope: ["read:evidence", "write:plan"]
+    input_schema_ref: "ResearchPlanInput"
+    output_schema_ref: "ResearchPlan"
+    description: "Plans autonomous research tracks covering functionality, integrations, and historical evolution."
+
+  - id: requirements_agent
+    role_number: 6
+    name: Requirements Agent
+    execution_kind: llm
+    version: "1.0"
+    model_profile: reasoning_standard
+    timeout_seconds: 180
+    max_retries: 2
+    allowed_tools: ["trace.hybrid_search"]
+    permission_scope: ["read:evidence", "write:findings"]
+    input_schema_ref: "TrackInput"
+    output_schema_ref: "RequirementsFindings"
+    description: "Extracts functional and non-functional requirements with component associations."
+
+  - id: architecture_agent
+    role_number: 7
+    name: Architecture Agent
+    execution_kind: llm
+    version: "1.0"
+    model_profile: reasoning_high
+    timeout_seconds: 240
+    max_retries: 2
+    allowed_tools: ["trace.hybrid_search", "trace.get_lineage"]
+    permission_scope: ["read:evidence", "write:findings", "write:graph"]
+    input_schema_ref: "TrackInput"
+    output_schema_ref: "ArchitectureGraphDelta"
+    description: "Reconstructs logical/physical architecture, API contracts, data flows, and dependencies."
+
+  - id: jira_intelligence_agent
+    role_number: 8
+    name: Jira Intelligence Agent
+    execution_kind: hybrid
+    version: "1.0"
+    model_profile: reasoning_standard
+    timeout_seconds: 180
+    max_retries: 2
+    allowed_tools: ["trace.hybrid_search", "trace.get_lineage"]
+    permission_scope: ["read:evidence", "write:findings"]
+    input_schema_ref: "TrackInput"
+    output_schema_ref: "EngineeringHistoryFindings"
+    description: "Mines epics, stories, bugs, comments, and changelogs for implemented or proposed changes."
+
+  - id: conflict_detector_agent
+    role_number: 9
+    name: Conflict Detector Agent
+    execution_kind: llm
+    version: "1.0"
+    model_profile: reasoning_high
+    timeout_seconds: 180
+    max_retries: 2
+    allowed_tools: ["trace.get_lineage", "trace.hybrid_search"]
+    permission_scope: ["read:findings", "write:conflicts"]
+    input_schema_ref: "ConflictInput"
+    output_schema_ref: "ConflictRegister"
+    description: "Compares claims across repositories and versions; preserves both sides without silent overwrites."
+
+  - id: gap_finder_agent
+    role_number: 10
+    name: Gap Finder Agent
+    execution_kind: llm
+    version: "1.0"
+    model_profile: reasoning_high
+    timeout_seconds: 180
+    max_retries: 2
+    allowed_tools: ["trace.hybrid_search"]
+    permission_scope: ["read:findings", "write:gaps"]
+    input_schema_ref: "GapInput"
+    output_schema_ref: "GapRegister"
+    description: "Identifies missing FR/NFRs, undocumented APIs, security controls, and outdated diagrams."
+
+  - id: bridge_gap_agent
+    role_number: 11
+    name: Bridge Gap Agent
+    execution_kind: llm
+    version: "1.0"
+    model_profile: reasoning_standard
+    timeout_seconds: 180
+    max_retries: 2
+    allowed_tools: ["trace.hybrid_search"]
+    permission_scope: ["read:gaps", "write:proposals"]
+    input_schema_ref: "BridgeGapInput"
+    output_schema_ref: "ResolutionProposals"
+    description: "Proposes resolutions separating evidence-backed conclusions from engineering recommendations."
+
+  - id: rater_agent
+    role_number: 12
+    name: Rater Agent
+    execution_kind: service
+    version: "1.0"
+    model_profile: extraction_fast
+    timeout_seconds: 120
+    max_retries: 2
+    allowed_tools: ["plumbline.check_citations"]
+    permission_scope: ["read:dossier", "write:evaluations"]
+    input_schema_ref: "RaterInput"
+    output_schema_ref: "QualityEvaluation"
+    description: "Computes 8-dimension quality scores and evaluates non-overridable mandatory quality gates."
+
+  - id: reviewer_agent
+    role_number: 13
+    name: Independent Reviewer Agent
+    execution_kind: llm
+    version: "1.0"
+    model_profile: reasoning_high
+    timeout_seconds: 240
+    max_retries: 2
+    allowed_tools: ["trace.hybrid_search", "trace.get_lineage"]
+    permission_scope: ["read:evidence", "write:review_status"]
+    input_schema_ref: "ReviewerInput"
+    output_schema_ref: "ReviewFindings"
+    description: "Independently challenges findings via isolated retrieval without Researcher chain-of-thought."
+
+  - id: fact_checker_agent
+    role_number: 14
+    name: Fact Checker Agent
+    execution_kind: llm
+    version: "1.0"
+    model_profile: reasoning_high
+    timeout_seconds: 240
+    max_retries: 2
+    allowed_tools: ["trace.hybrid_search", "plumbline.check_citations"]
+    permission_scope: ["read:evidence", "write:verification"]
+    input_schema_ref: "FactCheckInput"
+    output_schema_ref: "VerificationReport"
+    description: "Verifies material claims and citations directly against persisted source excerpts."
+
+  - id: diagram_agent
+    role_number: 15
+    name: Diagram Agent
+    execution_kind: hybrid
+    version: "1.0"
+    model_profile: reasoning_standard
+    timeout_seconds: 180
+    max_retries: 2
+    allowed_tools: ["studio.render_diagram"]
+    permission_scope: ["read:graph", "write:diagrams"]
+    input_schema_ref: "DiagramInput"
+    output_schema_ref: "DiagramCatalogue"
+    description: "Generates evidence-backed C4, sequence, deployment, and data-flow diagrams (Mermaid/PlantUML)."
+
+  - id: technical_writer_agent
+    role_number: 16
+    name: Technical Writer Agent
+    execution_kind: llm
+    version: "1.0"
+    model_profile: reasoning_high
+    timeout_seconds: 240
+    max_retries: 2
+    allowed_tools: ["studio.write_section"]
+    permission_scope: ["read:findings", "write:sections"]
+    input_schema_ref: "SectionDraftInput"
+    output_schema_ref: "DossierSection"
+    description: "Writes structured, citation-linked technical dossier sections with explicit inference labels."
+
+  - id: editorial_agent
+    role_number: 17
+    name: Editorial Agent
+    execution_kind: llm
+    version: "1.0"
+    model_profile: reasoning_standard
+    timeout_seconds: 180
+    max_retries: 2
+    allowed_tools: ["studio.validate_no_new_claims"]
+    permission_scope: ["read:sections", "write:sections"]
+    input_schema_ref: "EditorialInput"
+    output_schema_ref: "EditorialRevision"
+    description: "Refines language, consistency, and layout without introducing unverified claims."
+
+  - id: publisher_agent
+    role_number: 18
+    name: Publisher Agent
+    execution_kind: deterministic
+    version: "1.0"
+    model_profile: null
+    timeout_seconds: 120
+    max_retries: 3
+    allowed_tools: ["publishing.write_confluence"]
+    permission_scope: ["read:approvals", "write:confluence_draft", "write:confluence_approved"]
+    input_schema_ref: "PublishInput"
+    output_schema_ref: "PublishedPage"
+    description: "Deterministic publisher: draft spaces auto; authoritative pages strictly require approval."
+
+  - id: auditor_agent
+    role_number: 19
+    name: Auditor Agent
+    execution_kind: deterministic
+    version: "1.0"
+    model_profile: null
+    timeout_seconds: 90
+    max_retries: 2
+    allowed_tools: ["plumbline.check_citations", "audit.write_manifest"]
+    permission_scope: ["read:all", "write:audit"]
+    input_schema_ref: "AuditInput"
+    output_schema_ref: "AuditReport"
+    description: "Verifies traceability completeness, publishing lineage, and immutable audit history."

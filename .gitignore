@@ -1,0 +1,41 @@
+# Allowlist-style .gitignore so $HOME dotfiles/caches are NEVER tracked
+/*
+
+# --- APILA project root files ---
+!/.gitignore
+!/.env.example
+!/Makefile
+!/README.md
+!/docker-compose.yml
+!/docker-compose.prod.yml
+
+# --- APILA project directories ---
+!/.github/
+!/apps/
+!/config/
+!/docs/
+!/infra/
+!/packages/
+!/seed/
+
+# --- Never commit local secrets, virtualenvs, caches, or build artifacts ---
+**/.env
+**/.env.local
+**/.env.*.local
+!**/.env.example
+**/.venv/
+**/node_modules/
+**/.next/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/*.tsbuildinfo
+**/*.log
+**/dist/
+**/build/
+**/*.egg-info/
+**/playwright-report/
+**/test-results/
+**/.DS_Store

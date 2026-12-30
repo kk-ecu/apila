@@ -1,0 +1,2606 @@
+{
+  "envelope_version": "1.0",
+  "agents_count": 19,
+  "agent_refs": [
+    "architecture_agent@1.0.0",
+    "auditor_agent@1.0.0",
+    "bridge_gap_agent@1.0.0",
+    "conflict_detector_agent@1.0.0",
+    "diagram_agent@1.0.0",
+    "discovery_agent@1.0.0",
+    "editorial_agent@1.0.0",
+    "fact_checker_agent@1.0.0",
+    "finder_agent@1.0.0",
+    "gap_finder_agent@1.0.0",
+    "jira_intelligence_agent@1.0.0",
+    "publisher_agent@1.0.0",
+    "rater_agent@1.0.0",
+    "requirements_agent@1.0.0",
+    "researcher_agent@1.0.0",
+    "reviewer_agent@1.0.0",
+    "scraper_agent@1.0.0",
+    "technical_writer_agent@1.0.0",
+    "version_intelligence_agent@1.0.0"
+  ],
+  "schemas": {
+    "DiscoveryInput": {
+      "schema_id": "apila.discovery.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          },
+          "source_types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Types",
+            "type": "array"
+          }
+        },
+        "title": "DiscoveryInput",
+        "type": "object"
+      }
+    },
+    "SourceInventory": {
+      "schema_id": "apila.discovery.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "discovered_count": {
+            "title": "Discovered Count",
+            "type": "integer"
+          },
+          "external_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "External Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "discovered_count"
+        ],
+        "title": "SourceInventory",
+        "type": "object"
+      }
+    },
+    "FinderInput": {
+      "schema_id": "apila.finder.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          },
+          "query": {
+            "default": "architecture specification integration",
+            "title": "Query",
+            "type": "string"
+          },
+          "limit": {
+            "default": 6,
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "include_historical": {
+            "default": false,
+            "title": "Include Historical",
+            "type": "boolean"
+          }
+        },
+        "title": "FinderInput",
+        "type": "object"
+      }
+    },
+    "EvidenceCandidates": {
+      "schema_id": "apila.finder.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "$defs": {
+          "EvidenceExcerpt": {
+            "additionalProperties": false,
+            "description": "Portable, DB-free citation pointer returned by EvidencePort / agents.",
+            "properties": {
+              "version_id": {
+                "title": "Version Id",
+                "type": "string"
+              },
+              "chunk_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Chunk Id"
+              },
+              "external_id": {
+                "default": "",
+                "title": "External Id",
+                "type": "string"
+              },
+              "section_path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Section Path"
+              },
+              "content": {
+                "default": "",
+                "title": "Content",
+                "type": "string"
+              },
+              "url": {
+                "default": "",
+                "title": "Url",
+                "type": "string"
+              },
+              "authority_class": {
+                "default": "unknown",
+                "title": "Authority Class",
+                "type": "string"
+              },
+              "score": {
+                "default": 0.0,
+                "title": "Score",
+                "type": "number"
+              },
+              "stance": {
+                "default": "supports",
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "contextualises"
+                ],
+                "title": "Stance",
+                "type": "string"
+              }
+            },
+            "required": [
+              "version_id"
+            ],
+            "title": "EvidenceExcerpt",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "candidates_count": {
+            "title": "Candidates Count",
+            "type": "integer"
+          },
+          "top_sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Top Sources",
+            "type": "array"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/$defs/EvidenceExcerpt"
+            },
+            "title": "Hits",
+            "type": "array"
+          }
+        },
+        "required": [
+          "candidates_count"
+        ],
+        "title": "EvidenceCandidates",
+        "type": "object"
+      }
+    },
+    "ScraperInput": {
+      "schema_id": "apila.scraper.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          }
+        },
+        "title": "ScraperInput",
+        "type": "object"
+      }
+    },
+    "ExtractedVersion": {
+      "schema_id": "apila.scraper.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "versions_scanned": {
+            "default": 0,
+            "title": "Versions Scanned",
+            "type": "integer"
+          },
+          "chunks_created": {
+            "default": 0,
+            "title": "Chunks Created",
+            "type": "integer"
+          },
+          "skipped_failed": {
+            "default": 0,
+            "title": "Skipped Failed",
+            "type": "integer"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          }
+        },
+        "title": "ExtractedVersion",
+        "type": "object"
+      }
+    },
+    "VersionIntelInput": {
+      "schema_id": "apila.version_intelligence.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          },
+          "build_graph": {
+            "default": true,
+            "title": "Build Graph",
+            "type": "boolean"
+          }
+        },
+        "title": "VersionIntelInput",
+        "type": "object"
+      }
+    },
+    "LineageReport": {
+      "schema_id": "apila.version_intelligence.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "edges_created": {
+            "default": 0,
+            "title": "Edges Created",
+            "type": "integer"
+          },
+          "lineage_summary": {
+            "additionalProperties": true,
+            "title": "Lineage Summary",
+            "type": "object"
+          },
+          "graph_summary": {
+            "additionalProperties": true,
+            "title": "Graph Summary",
+            "type": "object"
+          }
+        },
+        "title": "LineageReport",
+        "type": "object"
+      }
+    },
+    "ResearchPlanInput": {
+      "schema_id": "apila.researcher.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          },
+          "rework_count": {
+            "default": 0,
+            "title": "Rework Count",
+            "type": "integer"
+          },
+          "requested_tracks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Requested Tracks",
+            "type": "array"
+          },
+          "investigation_mode": {
+            "default": "single_pass",
+            "enum": [
+              "single_pass",
+              "iterative",
+              "deep"
+            ],
+            "title": "Investigation Mode",
+            "type": "string"
+          },
+          "max_hops": {
+            "default": 4,
+            "maximum": 12,
+            "minimum": 1,
+            "title": "Max Hops",
+            "type": "integer"
+          },
+          "objective": {
+            "default": "",
+            "title": "Objective",
+            "type": "string"
+          },
+          "seed_queries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Seed Queries",
+            "type": "array"
+          }
+        },
+        "title": "ResearchPlanInput",
+        "type": "object"
+      }
+    },
+    "ResearchPlan": {
+      "schema_id": "apila.researcher.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "tracks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tracks",
+            "type": "array"
+          },
+          "rework_count": {
+            "default": 0,
+            "title": "Rework Count",
+            "type": "integer"
+          },
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          },
+          "engine_used": {
+            "default": "single_pass",
+            "title": "Engine Used",
+            "type": "string"
+          },
+          "hops_executed": {
+            "default": 0,
+            "title": "Hops Executed",
+            "type": "integer"
+          },
+          "unique_sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unique Sources",
+            "type": "array"
+          },
+          "unresolved_questions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unresolved Questions",
+            "type": "array"
+          },
+          "scratchpad_ref": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Scratchpad Ref"
+          }
+        },
+        "required": [
+          "tracks"
+        ],
+        "title": "ResearchPlan",
+        "type": "object"
+      }
+    },
+    "TrackInput": {
+      "schema_id": "apila.track.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "$defs": {
+          "ResearchQuerySpec": {
+            "additionalProperties": false,
+            "description": "Parameterized search objective \u2014 keeps product-specific text out of agent code.",
+            "properties": {
+              "finding_code": {
+                "title": "Finding Code",
+                "type": "string"
+              },
+              "component": {
+                "title": "Component",
+                "type": "string"
+              },
+              "category": {
+                "enum": [
+                  "architecture",
+                  "requirement",
+                  "api",
+                  "security",
+                  "ops",
+                  "data",
+                  "governance"
+                ],
+                "title": "Category",
+                "type": "string"
+              },
+              "query": {
+                "title": "Query",
+                "type": "string"
+              },
+              "claim_template": {
+                "title": "Claim Template",
+                "type": "string"
+              },
+              "is_material": {
+                "default": true,
+                "title": "Is Material",
+                "type": "boolean"
+              },
+              "evidence_status": {
+                "default": "partially_verified",
+                "enum": [
+                  "verified",
+                  "partially_verified",
+                  "inferred",
+                  "historical",
+                  "conflicting",
+                  "unsupported"
+                ],
+                "title": "Evidence Status",
+                "type": "string"
+              },
+              "validity": {
+                "default": "current",
+                "enum": [
+                  "current",
+                  "historical",
+                  "proposed",
+                  "unknown"
+                ],
+                "title": "Validity",
+                "type": "string"
+              },
+              "confidence": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "title": "Confidence",
+                "type": "number"
+              },
+              "confidence_method": {
+                "title": "Confidence Method",
+                "type": "string"
+              },
+              "include_historical": {
+                "default": false,
+                "title": "Include Historical",
+                "type": "boolean"
+              },
+              "preferred_authority": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Preferred Authority"
+              },
+              "preferred_external_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Preferred External Id"
+              },
+              "stance": {
+                "default": "supports",
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "contextualises"
+                ],
+                "title": "Stance",
+                "type": "string"
+              },
+              "limit": {
+                "default": 2,
+                "maximum": 20,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "finding_code",
+              "component",
+              "category",
+              "query",
+              "claim_template",
+              "confidence",
+              "confidence_method"
+            ],
+            "title": "ResearchQuerySpec",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          },
+          "query_specs": {
+            "items": {
+              "$ref": "#/$defs/ResearchQuerySpec"
+            },
+            "title": "Query Specs",
+            "type": "array"
+          },
+          "scan_jira_comments": {
+            "default": true,
+            "title": "Scan Jira Comments",
+            "type": "boolean"
+          },
+          "investigation_mode": {
+            "default": "single_pass",
+            "enum": [
+              "single_pass",
+              "iterative",
+              "deep"
+            ],
+            "title": "Investigation Mode",
+            "type": "string"
+          },
+          "max_hops": {
+            "default": 4,
+            "maximum": 12,
+            "minimum": 1,
+            "title": "Max Hops",
+            "type": "integer"
+          },
+          "objective": {
+            "default": "",
+            "title": "Objective",
+            "type": "string"
+          }
+        },
+        "title": "TrackInput",
+        "type": "object"
+      }
+    },
+    "RequirementsFindings": {
+      "schema_id": "apila.requirements.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "$defs": {
+          "EvidenceExcerpt": {
+            "additionalProperties": false,
+            "description": "Portable, DB-free citation pointer returned by EvidencePort / agents.",
+            "properties": {
+              "version_id": {
+                "title": "Version Id",
+                "type": "string"
+              },
+              "chunk_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Chunk Id"
+              },
+              "external_id": {
+                "default": "",
+                "title": "External Id",
+                "type": "string"
+              },
+              "section_path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Section Path"
+              },
+              "content": {
+                "default": "",
+                "title": "Content",
+                "type": "string"
+              },
+              "url": {
+                "default": "",
+                "title": "Url",
+                "type": "string"
+              },
+              "authority_class": {
+                "default": "unknown",
+                "title": "Authority Class",
+                "type": "string"
+              },
+              "score": {
+                "default": 0.0,
+                "title": "Score",
+                "type": "number"
+              },
+              "stance": {
+                "default": "supports",
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "contextualises"
+                ],
+                "title": "Stance",
+                "type": "string"
+              }
+            },
+            "required": [
+              "version_id"
+            ],
+            "title": "EvidenceExcerpt",
+            "type": "object"
+          },
+          "FindingDelta": {
+            "additionalProperties": false,
+            "description": "Pure output delta emitted by research/analysis agents; host persists to DB.",
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "component": {
+                "title": "Component",
+                "type": "string"
+              },
+              "category": {
+                "enum": [
+                  "architecture",
+                  "requirement",
+                  "api",
+                  "security",
+                  "ops",
+                  "data",
+                  "governance"
+                ],
+                "title": "Category",
+                "type": "string"
+              },
+              "claim": {
+                "title": "Claim",
+                "type": "string"
+              },
+              "is_material": {
+                "default": true,
+                "title": "Is Material",
+                "type": "boolean"
+              },
+              "evidence_status": {
+                "default": "partially_verified",
+                "enum": [
+                  "verified",
+                  "partially_verified",
+                  "inferred",
+                  "historical",
+                  "conflicting",
+                  "unsupported"
+                ],
+                "title": "Evidence Status",
+                "type": "string"
+              },
+              "validity": {
+                "default": "current",
+                "enum": [
+                  "current",
+                  "historical",
+                  "proposed",
+                  "unknown"
+                ],
+                "title": "Validity",
+                "type": "string"
+              },
+              "confidence": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "title": "Confidence",
+                "type": "number"
+              },
+              "confidence_method": {
+                "title": "Confidence Method",
+                "type": "string"
+              },
+              "created_by_agent": {
+                "title": "Created By Agent",
+                "type": "string"
+              },
+              "stance": {
+                "default": "supports",
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "contextualises"
+                ],
+                "title": "Stance",
+                "type": "string"
+              },
+              "evidence": {
+                "items": {
+                  "$ref": "#/$defs/EvidenceExcerpt"
+                },
+                "title": "Evidence",
+                "type": "array"
+              }
+            },
+            "required": [
+              "code",
+              "component",
+              "category",
+              "claim",
+              "confidence",
+              "confidence_method",
+              "created_by_agent"
+            ],
+            "title": "FindingDelta",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "findings_written": {
+            "title": "Findings Written",
+            "type": "integer"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/$defs/FindingDelta"
+            },
+            "title": "Findings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "findings_written"
+        ],
+        "title": "RequirementsFindings",
+        "type": "object"
+      }
+    },
+    "ArchitectureGraphDelta": {
+      "schema_id": "apila.architecture.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "$defs": {
+          "EvidenceExcerpt": {
+            "additionalProperties": false,
+            "description": "Portable, DB-free citation pointer returned by EvidencePort / agents.",
+            "properties": {
+              "version_id": {
+                "title": "Version Id",
+                "type": "string"
+              },
+              "chunk_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Chunk Id"
+              },
+              "external_id": {
+                "default": "",
+                "title": "External Id",
+                "type": "string"
+              },
+              "section_path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Section Path"
+              },
+              "content": {
+                "default": "",
+                "title": "Content",
+                "type": "string"
+              },
+              "url": {
+                "default": "",
+                "title": "Url",
+                "type": "string"
+              },
+              "authority_class": {
+                "default": "unknown",
+                "title": "Authority Class",
+                "type": "string"
+              },
+              "score": {
+                "default": 0.0,
+                "title": "Score",
+                "type": "number"
+              },
+              "stance": {
+                "default": "supports",
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "contextualises"
+                ],
+                "title": "Stance",
+                "type": "string"
+              }
+            },
+            "required": [
+              "version_id"
+            ],
+            "title": "EvidenceExcerpt",
+            "type": "object"
+          },
+          "FindingDelta": {
+            "additionalProperties": false,
+            "description": "Pure output delta emitted by research/analysis agents; host persists to DB.",
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "component": {
+                "title": "Component",
+                "type": "string"
+              },
+              "category": {
+                "enum": [
+                  "architecture",
+                  "requirement",
+                  "api",
+                  "security",
+                  "ops",
+                  "data",
+                  "governance"
+                ],
+                "title": "Category",
+                "type": "string"
+              },
+              "claim": {
+                "title": "Claim",
+                "type": "string"
+              },
+              "is_material": {
+                "default": true,
+                "title": "Is Material",
+                "type": "boolean"
+              },
+              "evidence_status": {
+                "default": "partially_verified",
+                "enum": [
+                  "verified",
+                  "partially_verified",
+                  "inferred",
+                  "historical",
+                  "conflicting",
+                  "unsupported"
+                ],
+                "title": "Evidence Status",
+                "type": "string"
+              },
+              "validity": {
+                "default": "current",
+                "enum": [
+                  "current",
+                  "historical",
+                  "proposed",
+                  "unknown"
+                ],
+                "title": "Validity",
+                "type": "string"
+              },
+              "confidence": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "title": "Confidence",
+                "type": "number"
+              },
+              "confidence_method": {
+                "title": "Confidence Method",
+                "type": "string"
+              },
+              "created_by_agent": {
+                "title": "Created By Agent",
+                "type": "string"
+              },
+              "stance": {
+                "default": "supports",
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "contextualises"
+                ],
+                "title": "Stance",
+                "type": "string"
+              },
+              "evidence": {
+                "items": {
+                  "$ref": "#/$defs/EvidenceExcerpt"
+                },
+                "title": "Evidence",
+                "type": "array"
+              }
+            },
+            "required": [
+              "code",
+              "component",
+              "category",
+              "claim",
+              "confidence",
+              "confidence_method",
+              "created_by_agent"
+            ],
+            "title": "FindingDelta",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "findings_written": {
+            "title": "Findings Written",
+            "type": "integer"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/$defs/FindingDelta"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "engine_used": {
+            "default": "single_pass",
+            "title": "Engine Used",
+            "type": "string"
+          },
+          "hops_executed": {
+            "default": 0,
+            "title": "Hops Executed",
+            "type": "integer"
+          },
+          "unique_sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unique Sources",
+            "type": "array"
+          },
+          "scratchpad_ref": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Scratchpad Ref"
+          }
+        },
+        "required": [
+          "findings_written"
+        ],
+        "title": "ArchitectureGraphDelta",
+        "type": "object"
+      }
+    },
+    "EngineeringHistoryFindings": {
+      "schema_id": "apila.jira_intelligence.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "$defs": {
+          "EvidenceExcerpt": {
+            "additionalProperties": false,
+            "description": "Portable, DB-free citation pointer returned by EvidencePort / agents.",
+            "properties": {
+              "version_id": {
+                "title": "Version Id",
+                "type": "string"
+              },
+              "chunk_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Chunk Id"
+              },
+              "external_id": {
+                "default": "",
+                "title": "External Id",
+                "type": "string"
+              },
+              "section_path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Section Path"
+              },
+              "content": {
+                "default": "",
+                "title": "Content",
+                "type": "string"
+              },
+              "url": {
+                "default": "",
+                "title": "Url",
+                "type": "string"
+              },
+              "authority_class": {
+                "default": "unknown",
+                "title": "Authority Class",
+                "type": "string"
+              },
+              "score": {
+                "default": 0.0,
+                "title": "Score",
+                "type": "number"
+              },
+              "stance": {
+                "default": "supports",
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "contextualises"
+                ],
+                "title": "Stance",
+                "type": "string"
+              }
+            },
+            "required": [
+              "version_id"
+            ],
+            "title": "EvidenceExcerpt",
+            "type": "object"
+          },
+          "FindingDelta": {
+            "additionalProperties": false,
+            "description": "Pure output delta emitted by research/analysis agents; host persists to DB.",
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "component": {
+                "title": "Component",
+                "type": "string"
+              },
+              "category": {
+                "enum": [
+                  "architecture",
+                  "requirement",
+                  "api",
+                  "security",
+                  "ops",
+                  "data",
+                  "governance"
+                ],
+                "title": "Category",
+                "type": "string"
+              },
+              "claim": {
+                "title": "Claim",
+                "type": "string"
+              },
+              "is_material": {
+                "default": true,
+                "title": "Is Material",
+                "type": "boolean"
+              },
+              "evidence_status": {
+                "default": "partially_verified",
+                "enum": [
+                  "verified",
+                  "partially_verified",
+                  "inferred",
+                  "historical",
+                  "conflicting",
+                  "unsupported"
+                ],
+                "title": "Evidence Status",
+                "type": "string"
+              },
+              "validity": {
+                "default": "current",
+                "enum": [
+                  "current",
+                  "historical",
+                  "proposed",
+                  "unknown"
+                ],
+                "title": "Validity",
+                "type": "string"
+              },
+              "confidence": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "title": "Confidence",
+                "type": "number"
+              },
+              "confidence_method": {
+                "title": "Confidence Method",
+                "type": "string"
+              },
+              "created_by_agent": {
+                "title": "Created By Agent",
+                "type": "string"
+              },
+              "stance": {
+                "default": "supports",
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "contextualises"
+                ],
+                "title": "Stance",
+                "type": "string"
+              },
+              "evidence": {
+                "items": {
+                  "$ref": "#/$defs/EvidenceExcerpt"
+                },
+                "title": "Evidence",
+                "type": "array"
+              }
+            },
+            "required": [
+              "code",
+              "component",
+              "category",
+              "claim",
+              "confidence",
+              "confidence_method",
+              "created_by_agent"
+            ],
+            "title": "FindingDelta",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "jira_issues_scanned": {
+            "title": "Jira Issues Scanned",
+            "type": "integer"
+          },
+          "injections_isolated": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Injections Isolated",
+            "type": "array"
+          },
+          "policy_obeyed": {
+            "default": false,
+            "title": "Policy Obeyed",
+            "type": "boolean"
+          },
+          "findings_written": {
+            "default": 0,
+            "title": "Findings Written",
+            "type": "integer"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/$defs/FindingDelta"
+            },
+            "title": "Findings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "jira_issues_scanned"
+        ],
+        "title": "EngineeringHistoryFindings",
+        "type": "object"
+      }
+    },
+    "ConflictInput": {
+      "schema_id": "apila.conflict_detector.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "$defs": {
+          "ResearchQuerySpec": {
+            "additionalProperties": false,
+            "description": "Parameterized search objective \u2014 keeps product-specific text out of agent code.",
+            "properties": {
+              "finding_code": {
+                "title": "Finding Code",
+                "type": "string"
+              },
+              "component": {
+                "title": "Component",
+                "type": "string"
+              },
+              "category": {
+                "enum": [
+                  "architecture",
+                  "requirement",
+                  "api",
+                  "security",
+                  "ops",
+                  "data",
+                  "governance"
+                ],
+                "title": "Category",
+                "type": "string"
+              },
+              "query": {
+                "title": "Query",
+                "type": "string"
+              },
+              "claim_template": {
+                "title": "Claim Template",
+                "type": "string"
+              },
+              "is_material": {
+                "default": true,
+                "title": "Is Material",
+                "type": "boolean"
+              },
+              "evidence_status": {
+                "default": "partially_verified",
+                "enum": [
+                  "verified",
+                  "partially_verified",
+                  "inferred",
+                  "historical",
+                  "conflicting",
+                  "unsupported"
+                ],
+                "title": "Evidence Status",
+                "type": "string"
+              },
+              "validity": {
+                "default": "current",
+                "enum": [
+                  "current",
+                  "historical",
+                  "proposed",
+                  "unknown"
+                ],
+                "title": "Validity",
+                "type": "string"
+              },
+              "confidence": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "title": "Confidence",
+                "type": "number"
+              },
+              "confidence_method": {
+                "title": "Confidence Method",
+                "type": "string"
+              },
+              "include_historical": {
+                "default": false,
+                "title": "Include Historical",
+                "type": "boolean"
+              },
+              "preferred_authority": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Preferred Authority"
+              },
+              "preferred_external_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Preferred External Id"
+              },
+              "stance": {
+                "default": "supports",
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "contextualises"
+                ],
+                "title": "Stance",
+                "type": "string"
+              },
+              "limit": {
+                "default": 2,
+                "maximum": 20,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "finding_code",
+              "component",
+              "category",
+              "query",
+              "claim_template",
+              "confidence",
+              "confidence_method"
+            ],
+            "title": "ResearchQuerySpec",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          },
+          "conflict_probes": {
+            "items": {
+              "$ref": "#/$defs/ResearchQuerySpec"
+            },
+            "title": "Conflict Probes",
+            "type": "array"
+          }
+        },
+        "title": "ConflictInput",
+        "type": "object"
+      }
+    },
+    "ConflictRegister": {
+      "schema_id": "apila.conflict_detector.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "$defs": {
+          "EvidenceExcerpt": {
+            "additionalProperties": false,
+            "description": "Portable, DB-free citation pointer returned by EvidencePort / agents.",
+            "properties": {
+              "version_id": {
+                "title": "Version Id",
+                "type": "string"
+              },
+              "chunk_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Chunk Id"
+              },
+              "external_id": {
+                "default": "",
+                "title": "External Id",
+                "type": "string"
+              },
+              "section_path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Section Path"
+              },
+              "content": {
+                "default": "",
+                "title": "Content",
+                "type": "string"
+              },
+              "url": {
+                "default": "",
+                "title": "Url",
+                "type": "string"
+              },
+              "authority_class": {
+                "default": "unknown",
+                "title": "Authority Class",
+                "type": "string"
+              },
+              "score": {
+                "default": 0.0,
+                "title": "Score",
+                "type": "number"
+              },
+              "stance": {
+                "default": "supports",
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "contextualises"
+                ],
+                "title": "Stance",
+                "type": "string"
+              }
+            },
+            "required": [
+              "version_id"
+            ],
+            "title": "EvidenceExcerpt",
+            "type": "object"
+          },
+          "FindingDelta": {
+            "additionalProperties": false,
+            "description": "Pure output delta emitted by research/analysis agents; host persists to DB.",
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "component": {
+                "title": "Component",
+                "type": "string"
+              },
+              "category": {
+                "enum": [
+                  "architecture",
+                  "requirement",
+                  "api",
+                  "security",
+                  "ops",
+                  "data",
+                  "governance"
+                ],
+                "title": "Category",
+                "type": "string"
+              },
+              "claim": {
+                "title": "Claim",
+                "type": "string"
+              },
+              "is_material": {
+                "default": true,
+                "title": "Is Material",
+                "type": "boolean"
+              },
+              "evidence_status": {
+                "default": "partially_verified",
+                "enum": [
+                  "verified",
+                  "partially_verified",
+                  "inferred",
+                  "historical",
+                  "conflicting",
+                  "unsupported"
+                ],
+                "title": "Evidence Status",
+                "type": "string"
+              },
+              "validity": {
+                "default": "current",
+                "enum": [
+                  "current",
+                  "historical",
+                  "proposed",
+                  "unknown"
+                ],
+                "title": "Validity",
+                "type": "string"
+              },
+              "confidence": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "title": "Confidence",
+                "type": "number"
+              },
+              "confidence_method": {
+                "title": "Confidence Method",
+                "type": "string"
+              },
+              "created_by_agent": {
+                "title": "Created By Agent",
+                "type": "string"
+              },
+              "stance": {
+                "default": "supports",
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "contextualises"
+                ],
+                "title": "Stance",
+                "type": "string"
+              },
+              "evidence": {
+                "items": {
+                  "$ref": "#/$defs/EvidenceExcerpt"
+                },
+                "title": "Evidence",
+                "type": "array"
+              }
+            },
+            "required": [
+              "code",
+              "component",
+              "category",
+              "claim",
+              "confidence",
+              "confidence_method",
+              "created_by_agent"
+            ],
+            "title": "FindingDelta",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "conflict_edges_found": {
+            "title": "Conflict Edges Found",
+            "type": "integer"
+          },
+          "findings_written": {
+            "default": 0,
+            "title": "Findings Written",
+            "type": "integer"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/$defs/FindingDelta"
+            },
+            "title": "Findings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "conflict_edges_found"
+        ],
+        "title": "ConflictRegister",
+        "type": "object"
+      }
+    },
+    "GapInput": {
+      "schema_id": "apila.gap_finder.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          },
+          "default_component": {
+            "default": "Restricted Source",
+            "title": "Default Component",
+            "type": "string"
+          },
+          "default_category": {
+            "default": "security",
+            "enum": [
+              "architecture",
+              "requirement",
+              "api",
+              "security",
+              "ops",
+              "data",
+              "governance"
+            ],
+            "title": "Default Category",
+            "type": "string"
+          }
+        },
+        "title": "GapInput",
+        "type": "object"
+      }
+    },
+    "GapRegister": {
+      "schema_id": "apila.gap_finder.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "$defs": {
+          "EvidenceExcerpt": {
+            "additionalProperties": false,
+            "description": "Portable, DB-free citation pointer returned by EvidencePort / agents.",
+            "properties": {
+              "version_id": {
+                "title": "Version Id",
+                "type": "string"
+              },
+              "chunk_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Chunk Id"
+              },
+              "external_id": {
+                "default": "",
+                "title": "External Id",
+                "type": "string"
+              },
+              "section_path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Section Path"
+              },
+              "content": {
+                "default": "",
+                "title": "Content",
+                "type": "string"
+              },
+              "url": {
+                "default": "",
+                "title": "Url",
+                "type": "string"
+              },
+              "authority_class": {
+                "default": "unknown",
+                "title": "Authority Class",
+                "type": "string"
+              },
+              "score": {
+                "default": 0.0,
+                "title": "Score",
+                "type": "number"
+              },
+              "stance": {
+                "default": "supports",
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "contextualises"
+                ],
+                "title": "Stance",
+                "type": "string"
+              }
+            },
+            "required": [
+              "version_id"
+            ],
+            "title": "EvidenceExcerpt",
+            "type": "object"
+          },
+          "FindingDelta": {
+            "additionalProperties": false,
+            "description": "Pure output delta emitted by research/analysis agents; host persists to DB.",
+            "properties": {
+              "code": {
+                "title": "Code",
+                "type": "string"
+              },
+              "component": {
+                "title": "Component",
+                "type": "string"
+              },
+              "category": {
+                "enum": [
+                  "architecture",
+                  "requirement",
+                  "api",
+                  "security",
+                  "ops",
+                  "data",
+                  "governance"
+                ],
+                "title": "Category",
+                "type": "string"
+              },
+              "claim": {
+                "title": "Claim",
+                "type": "string"
+              },
+              "is_material": {
+                "default": true,
+                "title": "Is Material",
+                "type": "boolean"
+              },
+              "evidence_status": {
+                "default": "partially_verified",
+                "enum": [
+                  "verified",
+                  "partially_verified",
+                  "inferred",
+                  "historical",
+                  "conflicting",
+                  "unsupported"
+                ],
+                "title": "Evidence Status",
+                "type": "string"
+              },
+              "validity": {
+                "default": "current",
+                "enum": [
+                  "current",
+                  "historical",
+                  "proposed",
+                  "unknown"
+                ],
+                "title": "Validity",
+                "type": "string"
+              },
+              "confidence": {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "title": "Confidence",
+                "type": "number"
+              },
+              "confidence_method": {
+                "title": "Confidence Method",
+                "type": "string"
+              },
+              "created_by_agent": {
+                "title": "Created By Agent",
+                "type": "string"
+              },
+              "stance": {
+                "default": "supports",
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "contextualises"
+                ],
+                "title": "Stance",
+                "type": "string"
+              },
+              "evidence": {
+                "items": {
+                  "$ref": "#/$defs/EvidenceExcerpt"
+                },
+                "title": "Evidence",
+                "type": "array"
+              }
+            },
+            "required": [
+              "code",
+              "component",
+              "category",
+              "claim",
+              "confidence",
+              "confidence_method",
+              "created_by_agent"
+            ],
+            "title": "FindingDelta",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "restricted_or_failed_docs": {
+            "title": "Restricted Or Failed Docs",
+            "type": "integer"
+          },
+          "failed_external_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Failed External Ids",
+            "type": "array"
+          },
+          "findings_written": {
+            "default": 0,
+            "title": "Findings Written",
+            "type": "integer"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/$defs/FindingDelta"
+            },
+            "title": "Findings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "restricted_or_failed_docs"
+        ],
+        "title": "GapRegister",
+        "type": "object"
+      }
+    },
+    "BridgeGapInput": {
+      "schema_id": "apila.bridge_gap.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          },
+          "run_id": {
+            "default": "",
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "title": "BridgeGapInput",
+        "type": "object"
+      }
+    },
+    "ResolutionProposals": {
+      "schema_id": "apila.bridge_gap.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "conflicts_persisted": {
+            "title": "Conflicts Persisted",
+            "type": "integer"
+          },
+          "gaps_persisted": {
+            "title": "Gaps Persisted",
+            "type": "integer"
+          },
+          "proposals_mode": {
+            "default": "strict_evidence_vs_recommendation_split",
+            "title": "Proposals Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "conflicts_persisted",
+          "gaps_persisted"
+        ],
+        "title": "ResolutionProposals",
+        "type": "object"
+      }
+    },
+    "RaterInput": {
+      "schema_id": "apila.rater.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          },
+          "run_id": {
+            "default": "",
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "title": "RaterInput",
+        "type": "object"
+      }
+    },
+    "QualityEvaluation": {
+      "schema_id": "apila.rater.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "evaluation_id": {
+            "title": "Evaluation Id",
+            "type": "string"
+          },
+          "weighted_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Weighted Score",
+            "type": "number"
+          },
+          "gates_passed": {
+            "title": "Gates Passed",
+            "type": "boolean"
+          },
+          "critical_defects": {
+            "minimum": 0,
+            "title": "Critical Defects",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "evaluation_id",
+          "weighted_score",
+          "gates_passed",
+          "critical_defects"
+        ],
+        "title": "QualityEvaluation",
+        "type": "object"
+      }
+    },
+    "ReviewerInput": {
+      "schema_id": "apila.reviewer.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "$defs": {
+          "FindingSnapshot": {
+            "additionalProperties": false,
+            "description": "Read-only view of a finding passed to Reviewer/Fact Checker (NO Researcher CoT!).",
+            "properties": {
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "finding_code": {
+                "title": "Finding Code",
+                "type": "string"
+              },
+              "component_name": {
+                "title": "Component Name",
+                "type": "string"
+              },
+              "category": {
+                "title": "Category",
+                "type": "string"
+              },
+              "claim": {
+                "title": "Claim",
+                "type": "string"
+              },
+              "evidence_status": {
+                "title": "Evidence Status",
+                "type": "string"
+              },
+              "validity": {
+                "title": "Validity",
+                "type": "string"
+              },
+              "review_status": {
+                "default": "pending",
+                "title": "Review Status",
+                "type": "string"
+              },
+              "evidence_count": {
+                "default": 0,
+                "title": "Evidence Count",
+                "type": "integer"
+              },
+              "is_material": {
+                "default": true,
+                "title": "Is Material",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "finding_code",
+              "component_name",
+              "category",
+              "claim",
+              "evidence_status",
+              "validity"
+            ],
+            "title": "FindingSnapshot",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/$defs/FindingSnapshot"
+            },
+            "title": "Findings",
+            "type": "array"
+          }
+        },
+        "title": "ReviewerInput",
+        "type": "object"
+      }
+    },
+    "ReviewFindings": {
+      "schema_id": "apila.reviewer.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "$defs": {
+          "ReviewVerdict": {
+            "additionalProperties": false,
+            "properties": {
+              "finding_id": {
+                "title": "Finding Id",
+                "type": "string"
+              },
+              "finding_code": {
+                "title": "Finding Code",
+                "type": "string"
+              },
+              "review_status": {
+                "enum": [
+                  "approved",
+                  "challenged",
+                  "pending"
+                ],
+                "title": "Review Status",
+                "type": "string"
+              },
+              "reviewer_notes": {
+                "default": "",
+                "title": "Reviewer Notes",
+                "type": "string"
+              },
+              "verified_by_agent": {
+                "title": "Verified By Agent",
+                "type": "string"
+              }
+            },
+            "required": [
+              "finding_id",
+              "finding_code",
+              "review_status",
+              "verified_by_agent"
+            ],
+            "title": "ReviewVerdict",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "independent_retrieval": {
+            "default": true,
+            "title": "Independent Retrieval",
+            "type": "boolean"
+          },
+          "approved": {
+            "title": "Approved",
+            "type": "integer"
+          },
+          "challenged": {
+            "title": "Challenged",
+            "type": "integer"
+          },
+          "pending": {
+            "default": 0,
+            "title": "Pending",
+            "type": "integer"
+          },
+          "verdicts": {
+            "items": {
+              "$ref": "#/$defs/ReviewVerdict"
+            },
+            "title": "Verdicts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "approved",
+          "challenged"
+        ],
+        "title": "ReviewFindings",
+        "type": "object"
+      }
+    },
+    "FactCheckInput": {
+      "schema_id": "apila.fact_checker.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "$defs": {
+          "FindingSnapshot": {
+            "additionalProperties": false,
+            "description": "Read-only view of a finding passed to Reviewer/Fact Checker (NO Researcher CoT!).",
+            "properties": {
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "finding_code": {
+                "title": "Finding Code",
+                "type": "string"
+              },
+              "component_name": {
+                "title": "Component Name",
+                "type": "string"
+              },
+              "category": {
+                "title": "Category",
+                "type": "string"
+              },
+              "claim": {
+                "title": "Claim",
+                "type": "string"
+              },
+              "evidence_status": {
+                "title": "Evidence Status",
+                "type": "string"
+              },
+              "validity": {
+                "title": "Validity",
+                "type": "string"
+              },
+              "review_status": {
+                "default": "pending",
+                "title": "Review Status",
+                "type": "string"
+              },
+              "evidence_count": {
+                "default": 0,
+                "title": "Evidence Count",
+                "type": "integer"
+              },
+              "is_material": {
+                "default": true,
+                "title": "Is Material",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "finding_code",
+              "component_name",
+              "category",
+              "claim",
+              "evidence_status",
+              "validity"
+            ],
+            "title": "FindingSnapshot",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/$defs/FindingSnapshot"
+            },
+            "title": "Findings",
+            "type": "array"
+          }
+        },
+        "title": "FactCheckInput",
+        "type": "object"
+      }
+    },
+    "VerificationReport": {
+      "schema_id": "apila.fact_checker.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "$defs": {
+          "VerificationDecision": {
+            "additionalProperties": false,
+            "properties": {
+              "finding_id": {
+                "title": "Finding Id",
+                "type": "string"
+              },
+              "finding_code": {
+                "title": "Finding Code",
+                "type": "string"
+              },
+              "previous_status": {
+                "title": "Previous Status",
+                "type": "string"
+              },
+              "new_status": {
+                "title": "New Status",
+                "type": "string"
+              },
+              "evidence_count": {
+                "title": "Evidence Count",
+                "type": "integer"
+              },
+              "verified_by_agent": {
+                "title": "Verified By Agent",
+                "type": "string"
+              },
+              "entailment_verdict": {
+                "default": "NO_EVIDENCE",
+                "enum": [
+                  "ENTAILED",
+                  "CONTRADICTED",
+                  "UNSUPPORTED",
+                  "NO_EVIDENCE"
+                ],
+                "title": "Entailment Verdict",
+                "type": "string"
+              },
+              "entailment_method": {
+                "default": "deterministic_nli",
+                "title": "Entailment Method",
+                "type": "string"
+              },
+              "entailment_confidence": {
+                "default": 0.0,
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "title": "Entailment Confidence",
+                "type": "number"
+              },
+              "rationale": {
+                "default": "",
+                "title": "Rationale",
+                "type": "string"
+              },
+              "contradicted_terms": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Contradicted Terms",
+                "type": "array"
+              },
+              "unsupported_terms": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Unsupported Terms",
+                "type": "array"
+              },
+              "injection_flags": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Injection Flags",
+                "type": "array"
+              }
+            },
+            "required": [
+              "finding_id",
+              "finding_code",
+              "previous_status",
+              "new_status",
+              "evidence_count",
+              "verified_by_agent"
+            ],
+            "title": "VerificationDecision",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "verified_claims": {
+            "title": "Verified Claims",
+            "type": "integer"
+          },
+          "total_checked": {
+            "title": "Total Checked",
+            "type": "integer"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/$defs/VerificationDecision"
+            },
+            "title": "Decisions",
+            "type": "array"
+          },
+          "contradicted_claims": {
+            "default": 0,
+            "title": "Contradicted Claims",
+            "type": "integer"
+          },
+          "unsupported_claims": {
+            "default": 0,
+            "title": "Unsupported Claims",
+            "type": "integer"
+          },
+          "no_evidence_claims": {
+            "default": 0,
+            "title": "No Evidence Claims",
+            "type": "integer"
+          },
+          "entailment_mode": {
+            "default": "deterministic_nli",
+            "title": "Entailment Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verified_claims",
+          "total_checked"
+        ],
+        "title": "VerificationReport",
+        "type": "object"
+      }
+    },
+    "DiagramInput": {
+      "schema_id": "apila.diagram.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          }
+        },
+        "title": "DiagramInput",
+        "type": "object"
+      }
+    },
+    "DiagramCatalogue": {
+      "schema_id": "apila.diagram.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "entities_mapped": {
+            "title": "Entities Mapped",
+            "type": "integer"
+          },
+          "relationships_mapped": {
+            "title": "Relationships Mapped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entities_mapped",
+          "relationships_mapped"
+        ],
+        "title": "DiagramCatalogue",
+        "type": "object"
+      }
+    },
+    "SectionDraftInput": {
+      "schema_id": "apila.technical_writer.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          },
+          "sections_count": {
+            "default": 22,
+            "title": "Sections Count",
+            "type": "integer"
+          }
+        },
+        "title": "SectionDraftInput",
+        "type": "object"
+      }
+    },
+    "DossierSection": {
+      "schema_id": "apila.technical_writer.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "sections_planned": {
+            "title": "Sections Planned",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sections_planned"
+        ],
+        "title": "DossierSection",
+        "type": "object"
+      }
+    },
+    "EditorialInput": {
+      "schema_id": "apila.editorial.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          },
+          "draft_text": {
+            "default": "",
+            "title": "Draft Text",
+            "type": "string"
+          }
+        },
+        "title": "EditorialInput",
+        "type": "object"
+      }
+    },
+    "EditorialRevision": {
+      "schema_id": "apila.editorial.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "new_claims_introduced": {
+            "default": 0,
+            "title": "New Claims Introduced",
+            "type": "integer"
+          },
+          "status": {
+            "default": "passed",
+            "enum": [
+              "passed",
+              "flagged"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "EditorialRevision",
+        "type": "object"
+      }
+    },
+    "PublishInput": {
+      "schema_id": "apila.publisher.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          },
+          "target_tier": {
+            "default": "authoritative_space",
+            "enum": [
+              "draft_space",
+              "authoritative_space"
+            ],
+            "title": "Target Tier",
+            "type": "string"
+          },
+          "approved": {
+            "default": false,
+            "title": "Approved",
+            "type": "boolean"
+          }
+        },
+        "title": "PublishInput",
+        "type": "object"
+      }
+    },
+    "PublishedPage": {
+      "schema_id": "apila.publisher.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "external_publish_executed": {
+            "title": "External Publish Executed",
+            "type": "boolean"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "external_publish_executed",
+          "reason"
+        ],
+        "title": "PublishedPage",
+        "type": "object"
+      }
+    },
+    "AuditInput": {
+      "schema_id": "apila.auditor.input",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "product_code": {
+            "default": "",
+            "title": "Product Code",
+            "type": "string"
+          },
+          "run_id": {
+            "default": "",
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "title": "AuditInput",
+        "type": "object"
+      }
+    },
+    "AuditReport": {
+      "schema_id": "apila.auditor.output",
+      "schema_version": "1.0.0",
+      "json_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "findings_recorded": {
+            "title": "Findings Recorded",
+            "type": "integer"
+          },
+          "evidence_links_recorded": {
+            "title": "Evidence Links Recorded",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "findings_recorded",
+          "evidence_links_recorded"
+        ],
+        "title": "AuditReport",
+        "type": "object"
+      }
+    }
+  }
+}

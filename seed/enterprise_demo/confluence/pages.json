@@ -1,0 +1,101 @@
+{
+  "is_mock": true,
+  "space_key": "PAYARCH",
+  "note": "ILLUSTRATIVE DEMO DATA — simulated Confluence Cloud REST v2 records for PAY-CORE",
+  "pages": [
+    {
+      "external_id": "PAYARCH-1012",
+      "title": "PAY-CORE Product Architecture V1",
+      "url": "https://example-corp.atlassian.net/wiki/spaces/PAYARCH/pages/1012",
+      "parent_external_id": null,
+      "owner_name": "S. Chatterjee",
+      "author_name": "S. Chatterjee",
+      "approval_status": "archived",
+      "version_label": "v1",
+      "revision_number": 1,
+      "modified_at": "2021-05-12T10:15:00Z",
+      "labels": ["pay-core", "architecture", "archived"],
+      "acl_principals": ["dept-payments-read", "arch-board"],
+      "content_text": "PAY-CORE V1 processes settlement requests synchronously inside the Clearing API thread with a 30-second HTTP timeout and direct PostgreSQL ledger writes.",
+      "versions": [
+        {
+          "version_label": "v1",
+          "revision_number": 1,
+          "author_name": "S. Chatterjee",
+          "approval_status": "archived",
+          "modified_at": "2021-05-12T10:15:00Z",
+          "content_text": "PAY-CORE V1 processes settlement requests synchronously inside the Clearing API thread with a 30-second HTTP timeout and direct PostgreSQL ledger writes."
+        }
+      ],
+      "attachments": []
+    },
+    {
+      "external_id": "PAYARCH-2294",
+      "title": "PAY-CORE Product Architecture V2",
+      "url": "https://example-corp.atlassian.net/wiki/spaces/PAYARCH/pages/2294",
+      "parent_external_id": "PAYARCH-1012",
+      "owner_name": "S. Chatterjee",
+      "author_name": "S. Chatterjee",
+      "approval_status": "superseded",
+      "version_label": "v2",
+      "revision_number": 2,
+      "modified_at": "2022-09-18T14:22:00Z",
+      "labels": ["pay-core", "architecture", "superseded"],
+      "acl_principals": ["dept-payments-read", "arch-board"],
+      "content_text": "Inbound payment instructions publish to RabbitMQ queue clearing.inbound with 24-hour Redis idempotency deduplication. Partner gateway component is named SwiftBridge.",
+      "versions": [
+        {
+          "version_label": "v2",
+          "revision_number": 2,
+          "author_name": "S. Chatterjee",
+          "approval_status": "superseded",
+          "modified_at": "2022-09-18T14:22:00Z",
+          "content_text": "Inbound payment instructions publish to RabbitMQ queue clearing.inbound with 24-hour Redis idempotency deduplication. Partner gateway component is named SwiftBridge."
+        }
+      ],
+      "attachments": []
+    },
+    {
+      "external_id": "PAYARCH-4120",
+      "title": "PAY-CORE Product Architecture V4",
+      "url": "https://example-corp.atlassian.net/wiki/spaces/PAYARCH/pages/4120",
+      "parent_external_id": null,
+      "owner_name": "Priya Nair",
+      "author_name": "Priya Nair",
+      "approval_status": "approved",
+      "version_label": "v4",
+      "revision_number": 4,
+      "modified_at": "2025-11-14T16:40:00Z",
+      "labels": ["pay-core", "architecture", "approved", "adr-014"],
+      "acl_principals": ["dept-payments-read", "arch-board"],
+      "content_text": "4.2 Processing Architecture: All payment instructions are processed asynchronously via Kafka topic clearing.tx.v1 with at-least-once consumer guarantees. 5.1 Deduplication Policy: Idempotency keys are persisted in PostgreSQL for 48 hours from initial instruction receipt. Synchronous fallback POST /v2/settle/sync remains active for Tier-1 liquidity sweeps. Partner gateway canonical name is ISO-Relay (formerly SwiftBridge). 7.2 NFR-04: Daily reconciliation batch finishes within 45 minutes of 19:00 UTC cutoff with zero unattributed variance. ADR-014 signed 2025-11-14 approves Kafka migration and 48h idempotency retention.",
+      "versions": [
+        {
+          "version_label": "v3",
+          "revision_number": 3,
+          "author_name": "Priya Nair",
+          "approval_status": "superseded",
+          "modified_at": "2024-06-03T09:00:00Z",
+          "content_text": "Draft migration note introducing Kafka topic clearing.tx.v1 alongside legacy RabbitMQ bridge."
+        },
+        {
+          "version_label": "v4",
+          "revision_number": 4,
+          "author_name": "Priya Nair",
+          "approval_status": "approved",
+          "modified_at": "2025-11-14T16:40:00Z",
+          "content_text": "4.2 Processing Architecture: All payment instructions are processed asynchronously via Kafka topic clearing.tx.v1 with at-least-once consumer guarantees. 5.1 Deduplication Policy: Idempotency keys are persisted in PostgreSQL for 48 hours from initial instruction receipt. Synchronous fallback POST /v2/settle/sync remains active for Tier-1 liquidity sweeps. Partner gateway canonical name is ISO-Relay (formerly SwiftBridge). 7.2 NFR-04: Daily reconciliation batch finishes within 45 minutes of 19:00 UTC cutoff with zero unattributed variance. ADR-014 signed 2025-11-14 approves Kafka migration and 48h idempotency retention."
+        }
+      ],
+      "attachments": [
+        {
+          "external_id": "ATT-901",
+          "filename": "ADR-014-kafka-migration.pdf",
+          "media_type": "application/pdf",
+          "size_bytes": 245760,
+          "download_url": "https://example-corp.atlassian.net/wiki/download/attachments/4120/ADR-014-kafka-migration.pdf"
+        }
+      ]
+    }
+  ]
+}

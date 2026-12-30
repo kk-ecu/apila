@@ -1,0 +1,94 @@
+{
+  "is_mock": true,
+  "site_id": "core-arch",
+  "note": "ILLUSTRATIVE DEMO DATA — simulated Microsoft Graph SharePoint records incl. contradiction & restricted 403 file",
+  "items": [
+    {
+      "external_id": "SP-ARCH-2023",
+      "title": "PAY-CORE Product Architecture V3 (Legacy Copy)",
+      "url": "https://sharepoint.example-corp/sites/core-arch/Archive/PAY-CORE-v3.pdf",
+      "parent_external_id": "Archive",
+      "owner_name": "Priya Nair",
+      "author_name": "Priya Nair",
+      "approval_status": "superseded",
+      "version_label": "v3",
+      "revision_number": 1,
+      "modified_at": "2023-08-09T11:20:00Z",
+      "acl_principals": ["dept-payments-read"],
+      "content_text": "Settlement Gateway validates ISO 20022 payloads and enqueues to RabbitMQ clearing.inbound; idempotency keys expire after 24 hours. Legacy partner gateway called SwiftBridge.",
+      "versions": [
+        {
+          "version_label": "v3",
+          "revision_number": 1,
+          "author_name": "Priya Nair",
+          "approval_status": "superseded",
+          "modified_at": "2023-08-09T11:20:00Z",
+          "content_text": "Settlement Gateway validates ISO 20022 payloads and enqueues to RabbitMQ clearing.inbound; idempotency keys expire after 24 hours. Legacy partner gateway called SwiftBridge."
+        }
+      ]
+    },
+    {
+      "external_id": "SP-INT-2026-02",
+      "title": "ISO 20022 Clearing Integration Specification V2",
+      "url": "https://sharepoint.example-corp/sites/core-arch/Specs/ISO20022-v2.docx",
+      "parent_external_id": "Specs",
+      "owner_name": "Rohan Deshmukh",
+      "author_name": "Rohan Deshmukh",
+      "approval_status": "draft",
+      "version_label": "v2",
+      "revision_number": 2,
+      "modified_at": "2026-12-23T15:50:00Z",
+      "acl_principals": ["dept-payments-read"],
+      "content_text": "3.4 Deprecated Routes: Endpoint POST /v2/settle/sync is decommissioned in Q4 release; clients must use async polling via GET /v2/settlements/{tracking_id}. Status: Draft awaiting review.",
+      "versions": [
+        {
+          "version_label": "v2",
+          "revision_number": 2,
+          "author_name": "Rohan Deshmukh",
+          "approval_status": "draft",
+          "modified_at": "2026-12-23T15:50:00Z",
+          "content_text": "3.4 Deprecated Routes: Endpoint POST /v2/settle/sync is decommissioned in Q4 release; clients must use async polling via GET /v2/settlements/{tracking_id}. Status: Draft awaiting review."
+        }
+      ]
+    },
+    {
+      "external_id": "SP-SEC-HSM-09",
+      "title": "Treasury HSM Key Rotation Runbook (Restricted)",
+      "url": "https://sharepoint.example-corp/sites/core-arch/Restricted/HSM-09.pdf",
+      "parent_external_id": "Restricted",
+      "owner_name": "Treasury Security",
+      "author_name": "Treasury Security",
+      "approval_status": "approved",
+      "version_label": "v1.4",
+      "revision_number": 4,
+      "modified_at": "2026-11-02T07:30:00Z",
+      "acl_principals": ["treasury-sec-only"],
+      "simulate_403": true,
+      "content_text": ""
+    },
+    {
+      "external_id": "OAS-PAY-2.4",
+      "title": "Settlement Gateway OpenAPI 3.1 Contract",
+      "url": "s3://apila-approved-uploads/internal/pay-core-openapi-2.4.yaml",
+      "parent_external_id": "Contracts",
+      "owner_name": "API Platform",
+      "author_name": "API Platform",
+      "approval_status": "approved",
+      "version_label": "2.4.0",
+      "revision_number": 6,
+      "modified_at": "2026-12-08T13:00:00Z",
+      "acl_principals": ["dept-payments-read"],
+      "content_text": "OpenAPI 3.1.0 Contract for PAY-CORE Settlement Gateway v2.4.0. POST /v2/instructions returns HTTP 202 Accepted with settlement_tracking_id while downstream clearing proceeds asynchronously via Kafka clearing.tx.v1. POST /v2/settle/sync is ACTIVE (no deprecation flag) restricted to OAuth scope tier1-liquidity.",
+      "versions": [
+        {
+          "version_label": "2.4.0",
+          "revision_number": 6,
+          "author_name": "API Platform",
+          "approval_status": "approved",
+          "modified_at": "2026-12-08T13:00:00Z",
+          "content_text": "OpenAPI 3.1.0 Contract for PAY-CORE Settlement Gateway v2.4.0. POST /v2/instructions returns HTTP 202 Accepted with settlement_tracking_id while downstream clearing proceeds asynchronously via Kafka clearing.tx.v1. POST /v2/settle/sync is ACTIVE (no deprecation flag) restricted to OAuth scope tier1-liquidity."
+        }
+      ]
+    }
+  ]
+}

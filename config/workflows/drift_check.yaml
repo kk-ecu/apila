@@ -1,0 +1,35 @@
+workflow_id: drift_check
+version: "1.0.0"
+name: Continuous Drift & Conflict Check
+description: >-
+  Lightweight declarative workflow demonstrating agent reuse without full dossier generation:
+  discovers sources, classifies version lineage, detects conflicts, and reports restricted/missing gaps.
+default_cache_enabled: true
+
+stages:
+  - name: discover_sources
+    progress_pct: 25
+    depends_on: []
+    steps:
+      - agent_id: discovery_agent
+        version: "1.0.0"
+        cacheable: true
+
+  - name: version_intelligence
+    progress_pct: 50
+    depends_on: [discover_sources]
+    steps:
+      - agent_id: version_intelligence_agent
+        version: "1.0.0"
+        cacheable: true
+
+  - name: drift_analysis
+    progress_pct: 100
+    depends_on: [version_intelligence]
+    steps:
+      - agent_id: conflict_detector_agent
+        version: "1.0.0"
+        cacheable: true
+      - agent_id: gap_finder_agent
+        version: "1.0.0"
+        cacheable: true

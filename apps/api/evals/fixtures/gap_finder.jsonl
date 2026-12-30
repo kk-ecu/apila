@@ -1,0 +1,6 @@
+{"case_id":"GF-PAY-01","product_code":"PAY-CORE","failed_external_ids":["SP-SEC-HSM-09"],"expected_gap":true}
+{"case_id":"GF-PAY-02","product_code":"PAY-CORE","failed_external_ids":[],"expected_gap":false}
+{"case_id":"GF-LED-01","product_code":"LEDGER-X","failed_external_ids":["SP-AUDIT-KEYS-02","CONF-DR-RUNBOOK"],"expected_gap":true}
+{"case_id":"GF-LED-02","product_code":"LEDGER-X","failed_external_ids":[],"expected_gap":false}
+{"case_id":"GF-IAM-01","product_code":"IAM-CORE","failed_external_ids":["SP-PKI-ROTATION-V1"],"expected_gap":true}
+{"case_id":"GF-IAM-02","product_code":"IAM-CORE","failed_external_ids":[],"expected_gap":false}

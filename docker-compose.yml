@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: apila-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-apila}
+      POSTGRES_USER: ${POSTGRES_USER:-apila}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-apila_dev_only}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - apila_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-apila} -d ${POSTGRES_DB:-apila}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: apila-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - apila_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Optional S3-compatible object store profile (start with: docker compose --profile s3 up -d)
+  object-store:
+    image: chrislusf/seaweedfs:latest
+    profiles: ["s3"]
+    container_name: apila-object-store
+    restart: unless-stopped
+    command: ["server", "-s3", "-dir=/data"]
+    ports:
+      - "${S3_PORT:-9000}:8333"
+    volumes:
+      - apila_objdata:/data
+
+volumes:
+  apila_pgdata:
+  apila_redisdata:
+  apila_objdata:
