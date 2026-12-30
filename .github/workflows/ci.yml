@@ -52,6 +52,7 @@ jobs:
         run: |
           alembic upgrade head
           python -m app.seed
+          python scripts/seed_legacy_showcase.py
       - name: Run full pytest suite with branch coverage gate
         run: pytest --cov=app --cov-branch --cov-report=xml --cov-report=term-missing --cov-fail-under=88
       - name: Upload coverage artifact
@@ -80,21 +81,64 @@ jobs:
 
   frontend-build-and-e2e:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: apila
+          POSTGRES_USER: apila
+          POSTGRES_PASSWORD: apila_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U apila -d apila"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DATABASE_URL: postgresql+psycopg://apila:apila_ci_password@localhost:5432/apila
+      REDIS_URL: redis://localhost:6379/0
+      APP_ENV: development
+      AUTH_MODE: dev_jwt
+      SOURCE_MODE: mock
+      LLM_PROVIDER: deterministic
     defaults:
       run:
         working-directory: apps/web
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
+      - name: Install, seed & start live FastAPI backend for E2E
+        working-directory: apps/api
+        run: |
+          pip install -e .
+          alembic upgrade head
+          python -m app.seed
+          python scripts/seed_legacy_showcase.py
+          nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/apila-api.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/health && break; sleep 1; done
+          curl -sf http://127.0.0.1:8000/health
       - run: npm ci
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm run build
-      - name: Install Playwright Chromium & run 17-screen E2E suite
+      - name: Install Playwright Chromium & run 19-route E2E suite
         run: |
           npx playwright install --with-deps chromium
           npx playwright test

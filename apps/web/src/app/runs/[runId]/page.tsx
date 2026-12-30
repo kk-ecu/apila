@@ -56,18 +56,21 @@ function asRunStatus(status: string): RunStatus {
 
 export default function LiveAgentRunPage() {
   const params = useParams<{ runId: string }>();
-  const runId = params?.runId ?? RESEARCH_RUNS[0].id;
   const mockRun = RESEARCH_RUNS[0];
 
   const {
     openIntel,
     activeRunStatus,
     setActiveRunStatus,
+    latestRunCode,
     latestDossierId,
     pushToast,
     backendState,
     authReady,
   } = useIntel();
+
+  const rawRunId = params?.runId ?? "";
+  const runId = rawRunId && rawRunId !== "latest" ? rawRunId : latestRunCode || "";
 
   const [filter, setFilter] = useState<"all" | "llm" | "deterministic" | "hybrid" | "service">("all");
   const [liveRun, setLiveRun] = useState<ApiRun | null>(null);
@@ -78,7 +81,7 @@ export default function LiveAgentRunPage() {
   const [confirmCancel, setConfirmCancel] = useState(false);
 
   const loadRun = useCallback(async () => {
-    if (backendState !== "live" || !authReady) return;
+    if (backendState !== "live" || !authReady || !runId) return;
     setErrorMsg(null);
     try {
       const [r, ex, cps] = await Promise.all([
