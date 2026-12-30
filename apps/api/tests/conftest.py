@@ -37,7 +37,7 @@ def _bootstrap_seeded_database() -> None:
         )
         if need_pay_sync:
             for c in conns:
-                asyncio.run(run_connector_sync(db, c, actor_email="pytest-bootstrap@example-corp.local"))
+                asyncio.run(run_connector_sync(db, c, actor_id="pytest-bootstrap@example-corp.local"))
             index_product_versions(db, "PAY-CORE")
 
     if not has_core_ledger:

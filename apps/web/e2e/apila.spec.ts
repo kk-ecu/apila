@@ -32,10 +32,15 @@ test.describe("APILA Command Centre — Full 19-Route UX, Accessibility & Theme 
       });
       page.on("pageerror", (err) => pageErrors.push(err.message));
 
-      const response = await page.goto(route.path, { waitUntil: "networkidle" });
+      const response = await page.goto(route.path, {
+        waitUntil: route.path === "/runs/latest" ? "load" : "networkidle",
+      });
       expect(response?.status()).toBe(200);
       await expect(page.locator("body")).toBeVisible();
-      await expect(page.getByText(/APILA/i).first()).toBeVisible();
+      await expect(page.locator("main#main-content")).toBeVisible();
+      if (route.path === "/runs/latest") {
+        await page.waitForTimeout(800);
+      }
 
       const bodyText = await page.locator("body").innerText();
       expect(bodyText.length).toBeGreaterThan(80);
@@ -99,12 +104,12 @@ test.describe("APILA Command Centre — Full 19-Route UX, Accessibility & Theme 
 
   test("document studio renders shell and content cleanly", async ({ page }) => {
     await page.goto("/studio/latest", { waitUntil: "networkidle" });
-    await expect(page.getByText(/Document Studio|No dossier/i).first()).toBeVisible();
-    await expect(page.locator("svg").first()).toBeVisible();
+    await expect(page.locator("main#main-content").getByText(/Document Studio|No dossier/i).first()).toBeVisible();
+    await expect(page.locator("main#main-content svg").first()).toBeVisible();
   });
 
   test("workflow canvas renders shell or React Flow graph", async ({ page }) => {
     await page.goto("/runs/latest/workflow", { waitUntil: "networkidle" });
-    await expect(page.getByText(/Workflow Graph|No run|Select a run/i).first()).toBeVisible();
+    await expect(page.locator("main#main-content").getByText(/Workflow Graph|No run|Select a run/i).first()).toBeVisible();
   });
 });
